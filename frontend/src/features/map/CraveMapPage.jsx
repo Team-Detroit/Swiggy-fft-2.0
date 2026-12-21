@@ -19,6 +19,8 @@ import {
   COMMUNITY_HOTSPOTS,
   HEATMAP_ZONES,
 } from '../../data/campusMapData';
+import AvatarDisplay from '../avatar/AvatarDisplay';
+import { renderAvatarSvgString } from '../avatar/avatarConfig';
 
 function MapFlyController({ targetCoords, campusCenter }) {
   const map = useMap();
@@ -36,6 +38,7 @@ function MapFlyController({ targetCoords, campusCenter }) {
 }
 
 function createStudentIcon(student, isConnected) {
+  const avatarSvg = renderAvatarSvgString(student.avatar, student.id, 38);
   return L.divIcon({
     className: 'cravely-div-icon',
     iconSize: [52, 62],
@@ -45,7 +48,7 @@ function createStudentIcon(student, isConnected) {
       <div style="display:flex;flex-direction:column;align-items:center;position:relative;">
         ${student.online ? '<span class="cravely-pulse-ring" style="position:absolute;top:-2px;width:46px;height:46px;border-radius:9999px;background:rgba(255,107,43,0.35);"></span>' : ''}
         <div style="position:relative;width:42px;height:42px;border-radius:9999px;padding:2px;background:${isConnected ? 'linear-gradient(135deg,#10B981,#34D399)' : 'linear-gradient(135deg,#FF6B2B,#FBBF24)'};box-shadow:0 6px 14px rgba(0,0,0,0.22);">
-          <img src="${student.avatar}" alt="${student.name}" style="width:100%;height:100%;border-radius:9999px;object-fit:cover;border:2px solid #fff;" />
+          <div style="width:100%;height:100%;border-radius:9999px;overflow:hidden;border:2px solid #fff;">${avatarSvg}</div>
           <span style="position:absolute;bottom:0;right:0;width:11px;height:11px;border-radius:9999px;background:${student.online ? '#10B981' : '#A8A29E'};border:2px solid #fff;"></span>
         </div>
         <span style="margin-top:2px;background:rgba(30,27,24,0.88);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:9999px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.2);">
@@ -465,10 +468,12 @@ export default function CraveMapPage() {
                 <Popup className="cravely-popup">
                   <div className="p-4">
                     <div className="flex items-center gap-3">
-                      <img
-                        src={stu.avatar}
-                        alt={stu.name}
-                        className="h-12 w-12 rounded-full object-cover ring-2 ring-[#FF6B2B]/40"
+                      <AvatarDisplay
+                        avatar={stu.avatar}
+                        seed={stu.id}
+                        name={stu.name}
+                        size={48}
+                        online={stu.online}
                       />
                       <div>
                         <h4 className="text-sm font-bold text-stone-900">{stu.name}</h4>
@@ -546,10 +551,12 @@ export default function CraveMapPage() {
           <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <img
-                  src={selectedStudentModal.avatar}
-                  alt={selectedStudentModal.name}
-                  className="h-14 w-14 rounded-2xl object-cover"
+                <AvatarDisplay
+                  avatar={selectedStudentModal.avatar}
+                  seed={selectedStudentModal.id}
+                  name={selectedStudentModal.name}
+                  size={56}
+                  online={selectedStudentModal.online}
                 />
                 <div>
                   <h3 className="text-lg font-bold text-stone-900">{selectedStudentModal.name}</h3>

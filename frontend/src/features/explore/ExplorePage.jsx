@@ -4,6 +4,7 @@ import { Calendar, Compass, Search, ShoppingBag, Star, UserCheck, UserPlus } fro
 import { useApp } from '../../context/AppContext';
 import { FOOD_ITEMS, RESTAURANTS } from '../../data/foodCatalogData';
 import { DietBadge } from '../../components/DietBadge';
+import AvatarDisplay from '../avatar/AvatarDisplay';
 
 const TABS = ['All', 'People', 'Communities', 'Food', 'Events'];
 
@@ -116,10 +117,12 @@ export default function ExplorePage() {
                 >
                   <div>
                     <div className="flex items-center gap-3">
-                      <img
-                        src={s.avatar}
-                        alt={s.name}
-                        className="h-12 w-12 rounded-full object-cover"
+                      <AvatarDisplay
+                        avatar={s.avatar}
+                        seed={s.id}
+                        name={s.name}
+                        size={48}
+                        online={s.online}
                       />
                       <div>
                         <h3 className="text-sm font-bold text-stone-900">{s.name}</h3>

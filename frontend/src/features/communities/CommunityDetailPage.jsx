@@ -15,6 +15,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import AvatarDisplay from '../avatar/AvatarDisplay';
 
 const TABS = ['Feed', 'Discussions', 'Members', 'Events', 'Food Recommendations'];
 const ROOMS = ['General Chat', 'Food Recommendations', 'Deals and Offers', 'Meetups', 'Food Reviews'];
@@ -216,10 +217,11 @@ export default function CommunityDetailPage() {
                     className="rounded-3xl border border-orange-100 bg-white p-4 shadow-xs space-y-3"
                   >
                     <div className="flex items-center gap-2.5">
-                      <img
-                        src={p.authorAvatar}
-                        alt={p.authorName}
-                        className="h-9 w-9 rounded-full object-cover"
+                      <AvatarDisplay
+                        avatar={p.authorAvatar}
+                        seed={p.authorId}
+                        name={p.authorName}
+                        size={36}
                       />
                       <div>
                         <p className="text-xs font-bold text-stone-900">{p.authorName}</p>
@@ -332,10 +334,12 @@ export default function CommunityDetailPage() {
                     className="flex items-center justify-between rounded-2xl border border-orange-100 bg-white p-3.5"
                   >
                     <div className="flex items-center gap-3">
-                      <img
-                        src={m.avatar}
-                        alt={m.name}
-                        className="h-10 w-10 rounded-full object-cover"
+                      <AvatarDisplay
+                        avatar={m.avatar}
+                        seed={m.id}
+                        name={m.name}
+                        size={40}
+                        online={m.online}
                       />
                       <div>
                         <p className="text-sm font-bold text-stone-900">{m.name}</p>

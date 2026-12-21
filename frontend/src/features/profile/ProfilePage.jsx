@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, Calendar, Edit3, Heart, Receipt, Save, ShoppingBag, X } from 'lucide-react';
+import { Bookmark, Calendar, Edit3, Heart, Receipt, Save, ShoppingBag, Sparkles, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { FOOD_ITEMS } from '../../data/foodCatalogData';
+import AvatarDisplay from '../avatar/AvatarDisplay';
+import AvatarCustomizer from '../avatar/AvatarCustomizer';
+import { serializeAvatarConfig } from '../avatar/avatarConfig';
 
 const PROFILE_TABS = ['Posts', 'Communities', 'Saved', 'Activity'];
 
@@ -22,6 +25,7 @@ export default function ProfilePage() {
 
   const [tab, setTab] = useState('Posts');
   const [editing, setEditing] = useState(false);
+  const [customizingAvatar, setCustomizingAvatar] = useState(false);
   const [form, setForm] = useState({
     name: currentUser.name,
     college: currentUser.college,
@@ -59,11 +63,23 @@ export default function ProfilePage() {
       <div className="rounded-3xl border border-orange-100 bg-white p-6 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
-            <img
-              src={currentUser.avatar}
-              alt={currentUser.name}
-              className="h-20 w-20 rounded-3xl object-cover ring-4 ring-orange-100"
-            />
+            <div className="relative">
+              <AvatarDisplay
+                avatar={currentUser.avatar}
+                seed={currentUser.id}
+                name={currentUser.name}
+                size={80}
+                online
+              />
+              <button
+                type="button"
+                onClick={() => setCustomizingAvatar(true)}
+                title="Customize Avatar"
+                className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#FF6B2B] text-white shadow-md hover:bg-[#E85517] cursor-pointer"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+              </button>
+            </div>
             <div>
               <h1 className="font-['Fraunces'] text-2xl font-bold text-stone-900">
                 {currentUser.name}
@@ -85,13 +101,22 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className="inline-flex items-center gap-1.5 rounded-2xl border border-orange-200 bg-[#FFF8F0] px-4 py-2 text-xs font-bold text-stone-800 hover:bg-orange-100 cursor-pointer"
-          >
-            <Edit3 className="h-3.5 w-3.5 text-[#FF6B2B]" /> Edit Profile
-          </button>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setCustomizingAvatar(true)}
+              className="inline-flex items-center gap-1.5 rounded-2xl bg-[#FF6B2B] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#E85517] cursor-pointer"
+            >
+              <Sparkles className="h-3.5 w-3.5" /> Customize Avatar
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-orange-200 bg-[#FFF8F0] px-4 py-2 text-xs font-bold text-stone-800 hover:bg-orange-100 cursor-pointer"
+            >
+              <Edit3 className="h-3.5 w-3.5 text-[#FF6B2B]" /> Edit Profile
+            </button>
+          </div>
         </div>
 
         {/* Stats */}
@@ -256,6 +281,22 @@ export default function ProfilePage() {
             ))}
           </div>
         </div>
+      )}
+
+      {/* Avatar Customizer Modal */}
+      {customizingAvatar && (
+        <AvatarCustomizer
+          initialAvatar={currentUser.avatar}
+          seed={currentUser.id}
+          onClose={() => setCustomizingAvatar(false)}
+          onSave={(config) => {
+            updateUserProfile({
+              avatar: config,
+              avatar_url: serializeAvatarConfig(config),
+            });
+            setCustomizingAvatar(false);
+          }}
+        />
       )}
 
       {/* Edit Profile Modal */}

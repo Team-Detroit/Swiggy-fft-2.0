@@ -24,6 +24,7 @@ import { useAuth } from '../context/AuthContext';
 import { CAMPUSES } from '../data/campusMapData';
 import { FOOD_ITEMS } from '../data/foodCatalogData';
 import CravelyLogo from '../components/branding/CravelyLogo';
+import AvatarDisplay from '../features/avatar/AvatarDisplay';
 
 const LEFT_NAV = [
   { to: '/', label: 'Home', icon: Home },
@@ -222,10 +223,12 @@ export default function MainLayout({ children }) {
             {isAuthenticated ? (
               <div className="flex items-center gap-2">
                 <Link to="/profile" className="shrink-0">
-                  <img
-                    src={currentUser.avatar}
-                    alt={currentUser.name}
-                    className="h-9 w-9 rounded-full object-cover ring-2 ring-[#FF6B2B]/40 hover:ring-[#FF6B2B]"
+                  <AvatarDisplay
+                    avatar={currentUser.avatar}
+                    seed={currentUser.id}
+                    name={currentUser.name}
+                    size={36}
+                    online
                   />
                 </Link>
                 <button
@@ -372,10 +375,12 @@ export default function MainLayout({ children }) {
                 {suggestedPeople.map((s) => (
                   <div key={s.id} className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <img
-                        src={s.avatar}
-                        alt={s.name}
-                        className="h-9 w-9 rounded-full object-cover shrink-0"
+                      <AvatarDisplay
+                        avatar={s.avatar}
+                        seed={s.id}
+                        name={s.name}
+                        size={36}
+                        online={s.online}
                       />
                       <div className="min-w-0">
                         <p className="truncate text-xs font-bold text-stone-900">{s.name}</p>
