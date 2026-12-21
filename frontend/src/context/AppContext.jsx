@@ -544,11 +544,12 @@ export function AppProvider({ children }) {
     if (isAuthenticated) {
       try {
         await updateProfileInDb({
-          full_name: updates.name,
-          bio: updates.bio,
-          campus: updates.college,
-          hostel: updates.hostel,
-          favorite_cuisines: updates.favoriteCuisines,
+          full_name: updates.name || currentUser.name,
+          bio: updates.bio ?? currentUser.bio,
+          campus: updates.college || currentUser.college,
+          hostel: updates.hostel ?? currentUser.hostel,
+          favorite_cuisines: updates.favoriteCuisines ?? currentUser.favoriteCuisines,
+          avatar_url: updates.avatar_url,
         });
       } catch (err) {
         console.warn('[Profile] Supabase update failed:', err.message);

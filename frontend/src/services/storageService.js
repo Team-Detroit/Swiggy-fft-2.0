@@ -6,7 +6,7 @@
  * without changing any UI components.
  */
 
-const PREFIX = 'cravely_v3_';
+const PREFIX = 'cravely_v4_';
 
 export const storageService = {
   load(key, fallback) {

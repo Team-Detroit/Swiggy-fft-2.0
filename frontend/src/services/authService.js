@@ -1,4 +1,5 @@
 import { getSupabaseClient, supabase } from '../lib/supabase';
+import { generateAvatarFromSeed, serializeAvatarConfig } from '../features/avatar/avatarConfig';
 
 function getOrigin() {
   return typeof window !== 'undefined' ? window.location.origin : '';
@@ -116,6 +117,7 @@ export const authService = {
         auth_user_id: user.id,
         full_name: fallbackName,
         username: rawUsername.toLowerCase(),
+        avatar_url: serializeAvatarConfig(generateAvatarFromSeed(user.id)),
         campus: 'Sri Eshwar College of Engineering, Coimbatore',
         bio: 'Campus foodie on Cravely.',
         is_demo: false,
@@ -133,16 +135,20 @@ export const authService = {
 
   async updateOwnProfile(userId, updates) {
     if (!supabase || !userId) return null;
+    const payload = {
+      full_name: updates.full_name,
+      bio: updates.bio,
+      campus: updates.campus,
+      hostel: updates.hostel,
+      department: updates.department,
+      favorite_cuisines: updates.favorite_cuisines,
+    };
+    if (updates.avatar_url) {
+      payload.avatar_url = updates.avatar_url;
+    }
     const { data, error } = await supabase
       .from('profiles')
-      .update({
-        full_name: updates.full_name,
-        bio: updates.bio,
-        campus: updates.campus,
-        hostel: updates.hostel,
-        department: updates.department,
-        favorite_cuisines: updates.favorite_cuisines,
-      })
+      .update(payload)
       .eq('auth_user_id', userId)
       .select('*')
       .single();
