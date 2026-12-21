@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   Bookmark,
   Heart,
   ImagePlus,
-  MapPin,
   MessageCircle,
   Plus,
   Share2,
@@ -15,10 +13,18 @@ import {
 import { useApp } from '../../context/AppContext';
 import { CAMPUS_LOCATIONS } from '../../data/campusMapData';
 import { STORIES } from '../../data/studentsData';
+import AvatarDisplay from '../avatar/AvatarDisplay';
+import HeroSection from '../home/HeroSection';
+import FoodDiscoverySection from '../home/FoodDiscoverySection';
+import CampusSocialSection from '../home/CampusSocialSection';
+import CraveMapPreview from '../home/CraveMapPreview';
+import CommunitiesSection from '../home/CommunitiesSection';
+import CampusEventsSection from '../home/CampusEventsSection';
+import FinalCTA from '../home/FinalCTA';
+import Footer from '../home/Footer';
 
 export default function HomeFeedPage() {
   const {
-    selectedCampus,
     currentUser,
     posts,
     createPost,
@@ -73,73 +79,77 @@ export default function HomeFeedPage() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Welcome & Campus Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-orange-200/70 bg-gradient-to-r from-[#FF6B2B] via-[#FF5A5F] to-[#F59E0B] p-6 text-white shadow-lg shadow-orange-500/15">
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold backdrop-blur-xs">
-              <MapPin className="h-3.5 w-3.5" />
-              {selectedCampus.name} · Live Campus Pulse
-            </span>
-            <h1 className="mt-2.5 font-['Fraunces'] text-2xl font-bold sm:text-3xl">
-              Hey {currentUser.name.split(' ')[0]}, what is campus craving?
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-orange-50 max-w-xl">
-              Find your food. Find your people. Explore live student drops on CraveMap or share your latest bite.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2.5">
-            <Link
-              to="/map"
-              className="inline-flex items-center gap-1.5 rounded-2xl bg-white px-4 py-2.5 text-xs font-extrabold text-[#E85517] shadow-sm hover:bg-orange-50"
-            >
-              <MapPin className="h-4 w-4" /> Open CraveMap
-            </Link>
-            <button
-              type="button"
-              onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-2xl bg-[#1E1B18] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-stone-800 cursor-pointer"
-            >
-              <Plus className="h-4 w-4" /> Share Food Post
-            </button>
-          </div>
-        </div>
-      </div>
+    <div className="space-y-12">
+      {/* Immersive Hero */}
+      <HeroSection />
 
-      {/* Stories Ring Bar */}
-      <div className="rounded-3xl border border-orange-100 bg-white p-4 shadow-xs">
-        <div className="flex items-center gap-4 overflow-x-auto pb-1">
+      {/* What's Cooking Around Campus? */}
+      <FoodDiscoverySection />
+
+      {/* Food Tastes Better Together */}
+      <CampusSocialSection />
+
+      {/* Your Campus Has a Food Scene */}
+      <CraveMapPreview />
+
+      {/* Find Your Food Tribe */}
+      <CommunitiesSection />
+
+      {/* Campus Food Events */}
+      <CampusEventsSection />
+
+      {/* Live Campus Feed & Stories */}
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span className="text-xs font-extrabold uppercase tracking-wider text-[#E85517]">
+              Community Feed
+            </span>
+            <h2 className="mt-1 font-['Fraunces'] text-2xl font-bold text-stone-900">
+              Stories &amp; Latest Campus Drops
+            </h2>
+          </div>
           <button
             type="button"
             onClick={() => setShowCreateModal(true)}
-            className="flex shrink-0 flex-col items-center gap-1.5 cursor-pointer group"
+            className="inline-flex items-center gap-1.5 rounded-2xl bg-[#1E1B18] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#FF6B2B] cursor-pointer"
           >
-            <div className="flex h-15 w-15 items-center justify-center rounded-full border-2 border-dashed border-[#FF6B2B] bg-orange-50 text-[#FF6B2B] group-hover:bg-orange-100">
-              <Plus className="h-6 w-6" />
-            </div>
-            <span className="text-[11px] font-bold text-stone-700">Your Story</span>
+            <Plus className="h-4 w-4" /> Share Food Post
           </button>
+        </div>
 
-          {STORIES.map((story) => (
+        {/* Stories Ring Bar */}
+        <div className="rounded-3xl border border-orange-100 bg-white p-4 shadow-xs">
+          <div className="flex items-center gap-4 overflow-x-auto pb-1">
             <button
-              key={story.id}
               type="button"
-              onClick={() => setActiveStory(story)}
+              onClick={() => setShowCreateModal(true)}
               className="flex shrink-0 flex-col items-center gap-1.5 cursor-pointer group"
             >
-              <div className="rounded-full bg-gradient-to-tr from-[#FF6B2B] via-[#FF5A5F] to-[#FBBF24] p-[2.5px] transition group-hover:scale-105">
-                <img
-                  src={story.avatar}
-                  alt={story.name}
-                  className="h-14 w-14 rounded-full border-2 border-white object-cover"
-                />
+              <div className="flex h-15 w-15 items-center justify-center rounded-full border-2 border-dashed border-[#FF6B2B] bg-orange-50 text-[#FF6B2B] group-hover:bg-orange-100">
+                <Plus className="h-6 w-6" />
               </div>
-              <span className="text-[11px] font-bold text-stone-700">{story.name}</span>
+              <span className="text-[11px] font-bold text-stone-700">Your Story</span>
             </button>
-          ))}
+
+            {STORIES.map((story) => (
+              <button
+                key={story.id}
+                type="button"
+                onClick={() => setActiveStory(story)}
+                className="flex shrink-0 flex-col items-center gap-1.5 cursor-pointer group"
+              >
+                <div className="rounded-full bg-gradient-to-tr from-[#FF6B2B] via-[#FF5A5F] to-[#FBBF24] p-[2.5px] transition group-hover:scale-105">
+                  <div className="rounded-full border-2 border-white">
+                    <AvatarDisplay avatar={story.avatar} seed={story.studentId} name={story.name} size={52} />
+                  </div>
+                </div>
+                <span className="text-[11px] font-bold text-stone-700">{story.name}</span>
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* Social Food Feed */}
       <div className="space-y-5">
@@ -156,10 +166,11 @@ export default function HomeFeedPage() {
               {/* Post Header */}
               <div className="flex items-center justify-between gap-3 p-4">
                 <div className="flex items-center gap-3">
-                  <img
-                    src={post.authorAvatar}
-                    alt={post.authorName}
-                    className="h-10 w-10 rounded-full object-cover ring-2 ring-orange-100"
+                  <AvatarDisplay
+                    avatar={post.authorAvatar}
+                    seed={post.authorId}
+                    name={post.authorName}
+                    size={40}
                   />
                   <div>
                     <div className="flex items-center gap-2">
@@ -315,6 +326,10 @@ export default function HomeFeedPage() {
         })}
       </div>
 
+      {/* Final CTA & Footer */}
+      <FinalCTA />
+      <Footer />
+
       {/* Story Viewer Modal */}
       {activeStory && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 p-4 backdrop-blur-sm">
@@ -326,10 +341,11 @@ export default function HomeFeedPage() {
             />
             <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/70 to-transparent p-4">
               <div className="flex items-center gap-2.5">
-                <img
-                  src={activeStory.avatar}
-                  alt={activeStory.name}
-                  className="h-9 w-9 rounded-full border border-white object-cover"
+                <AvatarDisplay
+                  avatar={activeStory.avatar}
+                  seed={activeStory.studentId}
+                  name={activeStory.name}
+                  size={36}
                 />
                 <div>
                   <p className="text-xs font-bold">{activeStory.name}</p>
