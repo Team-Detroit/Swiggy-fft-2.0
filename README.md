@@ -1,60 +1,67 @@
 # Cravely — Find Your Food. Find Your People.
 
-Cravely is a campus-first social food discovery and community platform built for college students. It brings together **CraveMap** (interactive Leaflet + OpenStreetMap campus discovery), **Food Communities**, **Social Food Feed**, **Campus Celebrations**, **Smart Group Food Planner**, and **Food Discovery & Ordering**.
+Cravely is a campus-first social food discovery and community platform built for college students, organized with a separate **frontend** (for Vercel) and **backend** (for Render).
 
 ---
 
-## Tech Stack
+## Project Structure
 
-- **Frontend:** React 19, Vite 8, Tailwind CSS v4, React Router DOM, Lucide React, Framer Motion, Recharts
-- **Interactive Map:** Leaflet + React Leaflet + OpenStreetMap (`https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png`, no API key required)
-- **Backend & Database:** Supabase PostgreSQL, Row Level Security (RLS), and modular service layer (`src/services/*`)
+```text
+├── frontend/          # React + Vite app (Deploy to Vercel)
+├── backend/           # Express API server (Deploy to Render)
+└── supabase/          # PostgreSQL schema, migrations & seed SQL
+```
 
 ---
 
-## Local Setup
+## Local Development
 
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+### 1. Frontend (`frontend/`)
+```bash
+cd frontend
+npm install
+cp .env.example .env   # Fill in VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+npm run dev
+```
 
-2. **Configure environment variables:**
-   Copy `.env.example` to `.env` and add your Supabase project URL and public anon key:
-   ```env
-   VITE_SUPABASE_URL=https://your-project-ref.supabase.co
-   VITE_SUPABASE_ANON_KEY=your-anon-public-key
-   ```
-   > **Security note:** Never use `service_role` keys or database passwords in frontend code. `.env` is ignored by Git via `.gitignore`.
-
-3. **Run the development server:**
-   ```bash
-   npm run dev
-   ```
-
-4. **Verify production build & lint:**
-   ```bash
-   npm run build
-   npm run lint
-   ```
+### 2. Backend (`backend/`)
+```bash
+cd backend
+npm install
+cp .env.example .env   # Fill in SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+npm run dev
+```
 
 ---
 
 ## Supabase Database Setup
 
 1. Open your Supabase project's **SQL Editor**.
-2. Run [`supabase/migrations/20261221_001_cravely_schema.sql`](supabase/migrations/20261221_001_cravely_schema.sql) (or [`supabase/schema.sql`](supabase/schema.sql)) to create all tables, indexes, triggers, and Row Level Security (RLS) policies.
-3. Run [`supabase/seed/20261221_002_seed_data.sql`](supabase/seed/20261221_002_seed_data.sql) to safely seed communities, restaurants, offers, campus places (Sri Eshwar College of Engineering, Coimbatore), and celebrations (`ON CONFLICT DO NOTHING`).
-4. Verify the frontend connection using `testSupabaseConnection()` from `src/services/supabaseConnectionService.js`.
+2. Run `supabase/migrations/20261221_001_cravely_schema.sql`.
+3. Run `supabase/seed/20261221_002_seed_data.sql`.
 
 ---
 
-## Vercel Deployment
+## Deployment
 
-1. Push the repository to GitHub.
-2. Import the project in **Vercel** (Framework Preset: **Vite**).
-3. Add the environment variables in Vercel Project Settings:
+### Frontend on Vercel
+1. Import this repository in **Vercel**.
+2. Set **Root Directory** to `frontend`.
+3. Framework Preset: **Vite** (`npm run build`, output `dist`).
+4. Add Environment Variables:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
-4. [`vercel.json`](vercel.json) is already configured with SPA fallback rewrites so all React Router routes resolve cleanly on refresh.
-5. Deploy.
+   - `VITE_API_URL` *(your Render backend URL, optional)*
+5. Deploy (`frontend/vercel.json` handles SPA routing).
+
+### Backend on Render
+1. Create a **New Web Service** in **Render** (or use `backend/render.yaml`).
+2. Set **Root Directory** to `backend`.
+3. Build Command: `npm install`
+4. Start Command: `npm start`
+5. Health Check Path: `/api/health`
+6. Add Environment Variables:
+   - `FRONTEND_URL` *(your Vercel frontend URL)*
+   - `SUPABASE_URL`
+   - `SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY`
