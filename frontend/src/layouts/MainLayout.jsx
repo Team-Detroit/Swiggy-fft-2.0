@@ -16,8 +16,11 @@ import {
   ChevronDown,
   Check,
   UserPlus,
+  LogOut,
+  LogIn,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
 import { CAMPUSES } from '../data/campusMapData';
 import { FOOD_ITEMS } from '../data/foodCatalogData';
 import CravelyLogo from '../components/branding/CravelyLogo';
@@ -43,6 +46,7 @@ const MOBILE_NAV = [
 
 export default function MainLayout({ children }) {
   const navigate = useNavigate();
+  const { isAuthenticated, signOut } = useAuth();
   const {
     selectedCampus,
     setSelectedCampus,
@@ -214,14 +218,46 @@ export default function MainLayout({ children }) {
               )}
             </button>
 
-            {/* User Avatar */}
-            <Link to="/profile" className="shrink-0">
-              <img
-                src={currentUser.avatar}
-                alt={currentUser.name}
-                className="h-9 w-9 rounded-full object-cover ring-2 ring-[#FF6B2B]/40 hover:ring-[#FF6B2B]"
-              />
-            </Link>
+            {/* User Auth Controls */}
+            {isAuthenticated ? (
+              <div className="flex items-center gap-2">
+                <Link to="/profile" className="shrink-0">
+                  <img
+                    src={currentUser.avatar}
+                    alt={currentUser.name}
+                    className="h-9 w-9 rounded-full object-cover ring-2 ring-[#FF6B2B]/40 hover:ring-[#FF6B2B]"
+                  />
+                </Link>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await signOut();
+                    navigate('/login');
+                  }}
+                  title="Sign out"
+                  aria-label="Sign out"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-orange-100 bg-[#FFF8F0] text-stone-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-white px-3 py-1.5 text-xs font-bold text-stone-800 hover:bg-orange-50"
+                >
+                  <LogIn className="h-3.5 w-3.5 text-[#FF6B2B]" />
+                  <span className="hidden sm:inline">Sign In</span>
+                </Link>
+                <Link
+                  to="/signup"
+                  className="hidden sm:inline-flex items-center rounded-full bg-[#FF6B2B] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#E85517]"
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </header>

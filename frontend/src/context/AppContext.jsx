@@ -11,10 +11,12 @@ import { communityService } from '../services/communityService';
 import { eventService } from '../services/eventService';
 import { offerService } from '../services/offerService';
 import { testSupabaseConnection } from '../services/supabaseConnectionService';
+import { useAuth } from './AuthContext';
 
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
+  const { isAuthenticated, profile: authProfile, updateProfileInDb } = useAuth();
   const [selectedCampus, setSelectedCampus] = useState(() =>
     storageService.load('campus', CAMPUSES[0])
   );
@@ -69,6 +71,25 @@ export function AppProvider({ children }) {
   const [toast, setToast] = useState(null);
   const [offers, setOffers] = useState(OFFERS);
   const [supabaseStatus, setSupabaseStatus] = useState({ status: 'checking', connected: false });
+
+  useEffect(() => {
+    if (isAuthenticated && authProfile) {
+      setCurrentUser((prev) => ({
+        ...prev,
+        id: authProfile.id || prev.id,
+        name: authProfile.full_name || prev.name,
+        handle: authProfile.username ? `@${authProfile.username}` : prev.handle,
+        avatar: authProfile.avatar_url || prev.avatar,
+        college: authProfile.campus || prev.college,
+        hostel: authProfile.hostel || prev.hostel,
+        bio: authProfile.bio || prev.bio,
+        favoriteCuisines:
+          Array.isArray(authProfile.favorite_cuisines) && authProfile.favorite_cuisines.length > 0
+            ? authProfile.favorite_cuisines
+            : prev.favoriteCuisines,
+      }));
+    }
+  }, [isAuthenticated, authProfile]);
 
   useEffect(() => {
     let active = true;
@@ -518,8 +539,21 @@ export function AppProvider({ children }) {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
-  const updateUserProfile = (updates) => {
+  const updateUserProfile = async (updates) => {
     setCurrentUser((prev) => ({ ...prev, ...updates }));
+    if (isAuthenticated) {
+      try {
+        await updateProfileInDb({
+          full_name: updates.name,
+          bio: updates.bio,
+          campus: updates.college,
+          hostel: updates.hostel,
+          favorite_cuisines: updates.favoriteCuisines,
+        });
+      } catch (err) {
+        console.warn('[Profile] Supabase update failed:', err.message);
+      }
+    }
     showToast('Profile updated!');
   };
 
