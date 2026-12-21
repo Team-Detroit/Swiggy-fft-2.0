@@ -211,9 +211,9 @@ export default function CraveMapPage() {
               <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-[11px] font-bold text-[#E85517]">
                 <Flame className="h-3 w-3" /> CraveMap Live
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-semibold text-stone-600">
+              {/* <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-semibold text-stone-600">
                 <Shield className="h-3 w-3 text-emerald-600" /> Campus Pin Mode · No GPS Tracking
-              </span>
+              </span> */}
             </div>
             <h1 className="mt-1 font-['Fraunces'] text-2xl font-bold text-stone-900">
               {selectedCampus.name} Social Food Map
@@ -300,11 +300,10 @@ export default function CraveMapPage() {
                 key={f.key}
                 type="button"
                 onClick={() => setFilters((prev) => ({ ...prev, [f.key]: !prev[f.key] }))}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                  filters[f.key]
+                className={`rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer ${filters[f.key]
                     ? 'bg-[#1E1B18] text-white'
                     : 'bg-orange-50 text-stone-700 hover:bg-orange-100'
-                }`}
+                  }`}
               >
                 {f.label}
               </button>
@@ -397,11 +396,10 @@ export default function CraveMapPage() {
                         <button
                           type="button"
                           onClick={() => toggleJoinCommunity(comm.id)}
-                          className={`flex-1 rounded-xl py-1.5 text-xs font-bold cursor-pointer ${
-                            comm.isJoined
+                          className={`flex-1 rounded-xl py-1.5 text-xs font-bold cursor-pointer ${comm.isJoined
                               ? 'bg-emerald-50 text-emerald-700'
                               : 'bg-[#FF6B2B] text-white'
-                          }`}
+                            }`}
                         >
                           {comm.isJoined ? 'Joined ✓' : 'Join Community'}
                         </button>
@@ -435,11 +433,10 @@ export default function CraveMapPage() {
                       <button
                         type="button"
                         onClick={() => updateRsvp(evt.id, evt.rsvpStatus === 'going' ? 'none' : 'going')}
-                        className={`flex-1 rounded-xl py-1.5 text-xs font-bold cursor-pointer ${
-                          evt.rsvpStatus === 'going'
+                        className={`flex-1 rounded-xl py-1.5 text-xs font-bold cursor-pointer ${evt.rsvpStatus === 'going'
                             ? 'bg-emerald-600 text-white'
                             : 'bg-[#FF6B2B] text-white'
-                        }`}
+                          }`}
                       >
                         {evt.rsvpStatus === 'going' ? 'Going ✓' : 'RSVP Going'}
                       </button>
@@ -494,11 +491,10 @@ export default function CraveMapPage() {
                       <button
                         type="button"
                         onClick={() => toggleConnectStudent(stu.id)}
-                        className={`inline-flex items-center justify-center gap-1 rounded-xl py-1.5 text-xs font-bold cursor-pointer ${
-                          isConnected
+                        className={`inline-flex items-center justify-center gap-1 rounded-xl py-1.5 text-xs font-bold cursor-pointer ${isConnected
                             ? 'bg-emerald-50 text-emerald-700'
                             : 'bg-[#FF6B2B] text-white'
-                        }`}
+                          }`}
                       >
                         {isConnected ? (
                           <>
