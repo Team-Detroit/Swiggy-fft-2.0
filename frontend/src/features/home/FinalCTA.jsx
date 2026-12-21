@@ -23,13 +23,13 @@ export default function FinalCTA() {
 
         <div className="flex flex-wrap gap-3">
           <Link
-            to={isAuthenticated ? '/communities' : '/signup'}
+            to={isAuthenticated ? '/app/communities' : '/signup'}
             className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#FF6B2B] to-[#FF5A5F] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/30 hover:brightness-105"
           >
             Join Cravely <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
-            to="/food"
+            to="/app/food"
             className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-bold text-white hover:bg-white/15"
           >
             <UtensilsCrossed className="h-4 w-4 text-[#FBBF24]" />

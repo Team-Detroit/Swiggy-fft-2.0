@@ -41,7 +41,7 @@ export default function FoodDiscoverySection() {
             What&apos;s Cooking Around Campus?
           </h2>
         </div>
-        <Link to="/food" className="text-xs font-bold text-[#E85517] hover:underline">
+        <Link to="/app/food" className="text-xs font-bold text-[#E85517] hover:underline">
           View All 30+ Dishes →
         </Link>
       </div>

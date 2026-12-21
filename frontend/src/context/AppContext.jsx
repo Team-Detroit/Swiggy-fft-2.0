@@ -179,7 +179,7 @@ export function AppProvider({ children }) {
             type: 'community',
             title: `Welcome to ${c.name}`,
             description: 'Check out Discussions & Weekly Challenges.',
-            link: `/communities/${c.id}`,
+            link: `/app/communities/${c.id}`,
           });
         }
         return {
@@ -239,7 +239,7 @@ export function AppProvider({ children }) {
       type: 'community',
       title: `Created ${newComm.name}`,
       description: 'Your new campus food community is live.',
-      link: `/communities/${newComm.id}`,
+      link: `/app/communities/${newComm.id}`,
     });
     return newComm;
   };
@@ -381,7 +381,7 @@ export function AppProvider({ children }) {
       type: 'invite',
       title: `Event Live: ${newEvt.title}`,
       description: `${newEvt.location} · ${newEvt.date}`,
-      link: '/events',
+      link: '/app/events',
     });
     return newEvt;
   };
@@ -498,7 +498,7 @@ export function AppProvider({ children }) {
       type: 'group',
       title: `Group Order Active: ${label}`,
       description: 'Use code GROUP25 on ₹699+ group carts!',
-      link: '/food',
+      link: '/app/food',
     });
   };
 

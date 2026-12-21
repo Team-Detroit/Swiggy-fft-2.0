@@ -15,26 +15,26 @@ export default function Footer() {
         <div>
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-stone-400">Discover</h3>
           <ul className="mt-3 space-y-2 text-xs font-semibold text-stone-600">
-            <li><Link to="/food" className="hover:text-[#FF6B2B]">Explore Food</Link></li>
-            <li><Link to="/communities" className="hover:text-[#FF6B2B]">Communities</Link></li>
-            <li><Link to="/events" className="hover:text-[#FF6B2B]">Events</Link></li>
-            <li><Link to="/map" className="hover:text-[#FF6B2B]">CraveMap</Link></li>
+            <li><Link to="/app/food" className="hover:text-[#FF6B2B]">Explore Food</Link></li>
+            <li><Link to="/app/communities" className="hover:text-[#FF6B2B]">Communities</Link></li>
+            <li><Link to="/app/events" className="hover:text-[#FF6B2B]">Events</Link></li>
+            <li><Link to="/app/cravemap" className="hover:text-[#FF6B2B]">CraveMap</Link></li>
           </ul>
         </div>
 
         <div>
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-stone-400">Company</h3>
           <ul className="mt-3 space-y-2 text-xs font-semibold text-stone-600">
-            <li><Link to="/explore" className="hover:text-[#FF6B2B]">About</Link></li>
-            <li><Link to="/communities" className="hover:text-[#FF6B2B]">Contact</Link></li>
+            <li><Link to="/app/explore" className="hover:text-[#FF6B2B]">About</Link></li>
+            <li><Link to="/app/communities" className="hover:text-[#FF6B2B]">Contact</Link></li>
           </ul>
         </div>
 
         <div>
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-stone-400">Legal</h3>
           <ul className="mt-3 space-y-2 text-xs font-semibold text-stone-600">
-            <li><Link to="/profile" className="hover:text-[#FF6B2B]">Privacy Policy</Link></li>
-            <li><Link to="/offers" className="hover:text-[#FF6B2B]">Terms and Conditions</Link></li>
+            <li><Link to="/app/profile" className="hover:text-[#FF6B2B]">Privacy Policy</Link></li>
+            <li><Link to="/app/offers" className="hover:text-[#FF6B2B]">Terms and Conditions</Link></li>
           </ul>
         </div>
       </div>

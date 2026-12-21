@@ -16,7 +16,7 @@ export default function HeroSection() {
   const handleSearch = (e) => {
     e.preventDefault();
     setGlobalSearch(cravingQuery);
-    navigate('/explore');
+    navigate('/app/explore');
   };
 
   return (

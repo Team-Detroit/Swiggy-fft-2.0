@@ -188,7 +188,7 @@ export default function ExplorePage() {
                     </span>
                   </div>
                   <Link
-                    to={`/communities/${c.id}`}
+                    to={`/app/communities/${c.id}`}
                     className="mt-2 block text-base font-bold text-stone-900 hover:text-[#FF6B2B]"
                   >
                     {c.name}
@@ -254,7 +254,7 @@ export default function ExplorePage() {
                 {RESTAURANTS.map((r) => (
                   <Link
                     key={r.id}
-                    to="/food"
+                    to="/app/food"
                     className="rounded-full border border-orange-100 bg-white px-3.5 py-1.5 text-xs font-bold text-stone-800 hover:border-[#FF6B2B]"
                   >
                     {r.name} · ★ {r.rating}

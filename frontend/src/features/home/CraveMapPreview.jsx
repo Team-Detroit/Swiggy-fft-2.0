@@ -43,7 +43,7 @@ export default function CraveMapPreview() {
           </p>
         </div>
         <Link
-          to="/map"
+          to="/app/cravemap"
           className="inline-flex items-center gap-1.5 rounded-2xl bg-[#1E1B18] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#FF6B2B] transition"
         >
           Open Full CraveMap <ArrowRight className="h-3.5 w-3.5" />

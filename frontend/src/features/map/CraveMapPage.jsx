@@ -407,7 +407,7 @@ export default function CraveMapPage() {
                           {comm.isJoined ? 'Joined ✓' : 'Join Community'}
                         </button>
                         <Link
-                          to={`/communities/${comm.id}`}
+                          to={`/app/communities/${comm.id}`}
                           className="rounded-xl bg-stone-900 px-3 py-1.5 text-xs font-bold text-white"
                         >
                           Open
@@ -445,7 +445,7 @@ export default function CraveMapPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => navigate('/events')}
+                        onClick={() => navigate('/app/events')}
                         className="rounded-xl bg-stone-900 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
                       >
                         Details

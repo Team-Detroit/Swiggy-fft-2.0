@@ -224,7 +224,7 @@ export default function EventsPage() {
                   <button
                     type="button"
                     onClick={() =>
-                      navigate('/planner', {
+                      navigate('/app/planner', {
                         state: {
                           guests: activeEvent.guestCount,
                           budget: activeEvent.guestCount * activeEvent.budgetPerPerson,

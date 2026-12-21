@@ -67,7 +67,7 @@ export default function CommunitiesPage() {
     }
     const created = createCommunity(form);
     setShowCreate(false);
-    navigate(`/communities/${created.id}`);
+    navigate(`/app/communities/${created.id}`);
   };
 
   return (
@@ -137,7 +137,7 @@ export default function CommunitiesPage() {
               key={c.id}
               className="group flex flex-col overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-lg"
             >
-              <Link to={`/communities/${c.id}`} className="relative h-36 overflow-hidden block">
+              <Link to={`/app/communities/${c.id}`} className="relative h-36 overflow-hidden block">
                 <img
                   src={c.coverImage}
                   alt={c.name}
@@ -171,7 +171,7 @@ export default function CommunitiesPage() {
                 <p className="text-xs leading-relaxed text-stone-600 line-clamp-2">{c.description}</p>
                 <div className="mt-4 flex items-center justify-between gap-2">
                   <Link
-                    to={`/communities/${c.id}`}
+                    to={`/app/communities/${c.id}`}
                     className="rounded-xl bg-orange-50 px-3.5 py-2 text-xs font-bold text-[#E85517] hover:bg-orange-100"
                   >
                     Open Space →

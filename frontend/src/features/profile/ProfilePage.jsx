@@ -179,7 +179,7 @@ export default function ProfilePage() {
           {joinedCommunities.map((c) => (
             <Link
               key={c.id}
-              to={`/communities/${c.id}`}
+              to={`/app/communities/${c.id}`}
               className="flex items-center gap-3 rounded-3xl border border-orange-100 bg-white p-4 hover:border-[#FF6B2B]"
             >
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-2xl">

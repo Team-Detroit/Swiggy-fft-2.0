@@ -31,7 +31,7 @@ export default function CommunitiesSection() {
           </h2>
         </div>
         <Link
-          to="/communities"
+          to="/app/communities"
           className="inline-flex items-center gap-1 text-xs font-bold text-[#E85517] hover:underline"
         >
           Explore All Tribes <ArrowRight className="h-3.5 w-3.5" />
@@ -55,7 +55,7 @@ export default function CommunitiesSection() {
                 </span>
               </div>
               <Link
-                to={`/communities/${c.id}`}
+                to={`/app/communities/${c.id}`}
                 className="mt-3 block text-sm font-bold text-stone-900 hover:text-[#FF6B2B]"
               >
                 {c.name}
@@ -65,7 +65,7 @@ export default function CommunitiesSection() {
 
             <div className="mt-4 flex items-center justify-between pt-3 border-t border-stone-100">
               <Link
-                to={`/communities/${c.id}`}
+                to={`/app/communities/${c.id}`}
                 className="text-xs font-bold text-stone-700 hover:text-[#FF6B2B]"
               >
                 Preview →

@@ -6,7 +6,7 @@ export const INITIAL_NOTIFICATIONS = [
     description: '“That sourdough cheese-burst looked unreal!”',
     time: '4m ago',
     read: false,
-    link: '/',
+    link: '/app',
   },
   {
     id: 'n-2',
@@ -15,7 +15,7 @@ export const INITIAL_NOTIFICATIONS = [
     description: 'Siddharth Rao invited you & Hostel Food Club (20 guests).',
     time: '18m ago',
     read: false,
-    link: '/events',
+    link: '/app/events',
   },
   {
     id: 'n-3',
@@ -24,7 +24,7 @@ export const INITIAL_NOTIFICATIONS = [
     description: 'Aarav Mehta started a 3-pizza split at H3 Lounge.',
     time: '32m ago',
     read: false,
-    link: '/communities/pizza-lovers',
+    link: '/app/communities/pizza-lovers',
   },
   {
     id: 'n-4',
@@ -33,7 +33,7 @@ export const INITIAL_NOTIFICATIONS = [
     description: 'Late Night Cravings cart reached ₹699 — GROUP25 unlocked!',
     time: '1h ago',
     read: true,
-    link: '/food',
+    link: '/app/food',
   },
   {
     id: 'n-5',
@@ -42,6 +42,6 @@ export const INITIAL_NOTIFICATIONS = [
     description: '“Count me in for the next smash burger run.”',
     time: '2h ago',
     read: true,
-    link: '/',
+    link: '/app',
   },
 ];

@@ -96,7 +96,7 @@ export default function CommunityDetailPage() {
   return (
     <div className="space-y-6">
       <Link
-        to="/communities"
+        to="/app/communities"
         className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600 hover:text-[#FF6B2B]"
       >
         <ArrowLeft className="h-4 w-4" /> Back to Communities
@@ -134,7 +134,7 @@ export default function CommunityDetailPage() {
                 type="button"
                 onClick={() => {
                   startGroupOrder(community.name);
-                  navigate('/food');
+                  navigate('/app/food');
                 }}
                 className="inline-flex items-center gap-1.5 rounded-2xl bg-white/95 px-4 py-2 text-xs font-bold text-stone-900 hover:bg-white cursor-pointer"
               >
@@ -402,7 +402,7 @@ export default function CommunityDetailPage() {
                     </p>
                   </div>
                   <Link
-                    to="/events"
+                    to="/app/events"
                     className="rounded-xl bg-stone-900 px-3.5 py-2 text-xs font-bold text-white"
                   >
                     View

@@ -17,7 +17,7 @@ export default function CampusEventsSection() {
             Campus Food Events
           </h2>
         </div>
-        <Link to="/events" className="text-xs font-bold text-[#E85517] hover:underline">
+        <Link to="/app/events" className="text-xs font-bold text-[#E85517] hover:underline">
           Plan or RSVP →
         </Link>
       </div>
@@ -26,7 +26,7 @@ export default function CampusEventsSection() {
         {previewEvents.map((evt) => (
           <Link
             key={evt.id}
-            to="/events"
+            to="/app/events"
             className="group flex gap-3.5 overflow-hidden rounded-3xl border border-orange-100 bg-white p-3.5 shadow-xs transition hover:border-orange-300 hover:shadow-md"
           >
             <img

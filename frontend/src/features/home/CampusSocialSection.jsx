@@ -86,7 +86,7 @@ export default function CampusSocialSection() {
             </p>
             <div className="flex items-center justify-between pt-1 text-xs text-stone-500">
               <Link
-                to="/communities"
+                to="/app/communities"
                 className="inline-flex items-center gap-1 font-bold text-[#E85517] hover:underline"
               >
                 <MessageCircle className="h-3.5 w-3.5" /> Join conversation
