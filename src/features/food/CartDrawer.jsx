@@ -52,7 +52,7 @@ export default function CartDrawer() {
             </div>
             <div>
               <h2 className="text-base font-bold text-stone-900">Your Cravely Cart</h2>
-              <p className="text-xs text-stone-500">{cartCount} item(s) · Demo Ordering</p>
+              <p className="text-xs text-stone-500">{cartCount} item(s) · Order Preview</p>
             </div>
           </div>
           <button
@@ -68,9 +68,9 @@ export default function CartDrawer() {
           {recentOrder ? (
             <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-6 text-center">
               <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-              <h3 className="mt-3 text-lg font-bold text-stone-900">Demo Order Confirmed!</h3>
+              <h3 className="mt-3 text-lg font-bold text-stone-900">Order Summary Saved!</h3>
               <p className="mt-1 text-sm text-stone-600">
-                Order <strong>{recentOrder.id}</strong> ({recentOrder.type}) saved to your profile.
+                Reference <strong>{recentOrder.id}</strong> ({recentOrder.type}) saved to your activity history. Live restaurant checkout requires partner integration.
               </p>
               <p className="mt-3 text-lg font-extrabold text-[#E85517]">₹{recentOrder.total}</p>
               <button
@@ -157,7 +157,7 @@ export default function CartDrawer() {
               <div className="rounded-2xl border border-orange-100 bg-white p-4 space-y-2.5">
                 <div className="flex items-center gap-1.5 text-xs font-bold uppercase text-stone-500">
                   <Tag className="h-3.5 w-3.5 text-[#FF6B2B]" />
-                  Apply Demo Coupon
+                  Apply Coupon
                 </div>
                 <form onSubmit={handleApply} className="flex gap-2">
                   <input
@@ -214,12 +214,12 @@ export default function CartDrawer() {
               </div>
               {couponDiscount > 0 && (
                 <div className="flex justify-between font-bold text-emerald-600">
-                  <span>Demo Discount</span>
+                  <span>Coupon Discount</span>
                   <span>-₹{couponDiscount}</span>
                 </div>
               )}
               <div className="flex justify-between border-t border-stone-100 pt-2 text-base font-extrabold text-stone-900">
-                <span>Total (Demo)</span>
+                <span>Estimated Total</span>
                 <span>₹{cartTotal}</span>
               </div>
             </div>
@@ -229,7 +229,7 @@ export default function CartDrawer() {
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#FF6B2B] to-[#FF5A5F] py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/25 cursor-pointer"
             >
               <Sparkles className="h-4 w-4" />
-              Place Demo Order · ₹{cartTotal}
+              Save Order Summary · ₹{cartTotal}
             </button>
           </div>
         )}

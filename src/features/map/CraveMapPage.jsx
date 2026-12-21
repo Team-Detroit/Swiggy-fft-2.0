@@ -209,10 +209,10 @@ export default function CraveMapPage() {
           <div>
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-[11px] font-bold text-[#E85517]">
-                <Flame className="h-3 w-3" /> CraveMap Live Demo
+                <Flame className="h-3 w-3" /> CraveMap Live
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-semibold text-stone-600">
-                <Shield className="h-3 w-3 text-emerald-600" /> Simulated Locations · No GPS
+                <Shield className="h-3 w-3 text-emerald-600" /> Campus Pin Mode · No GPS Tracking
               </span>
             </div>
             <h1 className="mt-1 font-['Fraunces'] text-2xl font-bold text-stone-900">
@@ -343,7 +343,7 @@ export default function CraveMapPage() {
                     </span>
                     <h4 className="mt-1.5 text-sm font-bold text-stone-900">{zone.label}</h4>
                     <p className="mt-1 text-xs text-stone-600">
-                      ~{zone.activeStudents} students active in demo simulation
+                      ~{zone.activeStudents} students active in this zone
                     </p>
                   </div>
                 </Popup>

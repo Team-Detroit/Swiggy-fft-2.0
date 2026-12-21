@@ -4,7 +4,6 @@ import {
   Bell,
   Calendar,
   Compass,
-  Flame,
   Home,
   MapPin,
   Search,
@@ -21,6 +20,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { CAMPUSES } from '../data/campusMapData';
 import { FOOD_ITEMS } from '../data/foodCatalogData';
+import CravelyLogo from '../components/branding/CravelyLogo';
 
 const LEFT_NAV = [
   { to: '/', label: 'Home', icon: Home },
@@ -85,18 +85,8 @@ export default function MainLayout({ children }) {
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           {/* Logo + Campus Selector */}
           <div className="flex items-center gap-3">
-            <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-              <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FF6B2B] to-[#FF5A5F] text-white shadow-md shadow-orange-500/25 transition group-hover:scale-105">
-                <Flame className="h-5 w-5 fill-white/20" />
-              </div>
-              <div className="leading-none">
-                <span className="font-['Fraunces'] text-xl font-bold tracking-tight text-[#1E1B18]">
-                  CRAVELY
-                </span>
-                <span className="hidden text-[10px] font-semibold text-stone-500 sm:block">
-                  Find Your Food. Find Your People.
-                </span>
-              </div>
+            <Link to="/" className="flex items-center group shrink-0">
+              <CravelyLogo size={36} showWordmark showTagline />
             </Link>
 
             {/* Campus Selector */}

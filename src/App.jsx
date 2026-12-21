@@ -4,6 +4,7 @@ import { AppProvider } from './context/AppContext';
 import MainLayout from './layouts/MainLayout';
 import CartDrawer from './features/food/CartDrawer';
 import Toast from './components/Toast';
+import CravelyLogo from './components/branding/CravelyLogo';
 
 const HomeFeedPage = lazy(() => import('./features/feed/HomeFeedPage'));
 const CraveMapPage = lazy(() => import('./features/map/CraveMapPage'));
@@ -26,9 +27,12 @@ function ScrollToTop() {
 
 function PageLoader() {
   return (
-    <div className="flex min-h-[40vh] items-center justify-center">
-      <div className="flex items-center gap-2.5 rounded-full bg-white px-5 py-2.5 text-xs font-bold text-stone-700 shadow-sm ring-1 ring-orange-100">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#FF6B2B] animate-ping" />
+    <div className="flex min-h-[45vh] flex-col items-center justify-center gap-3">
+      <div className="animate-pulse">
+        <CravelyLogo size={44} showWordmark={false} />
+      </div>
+      <div className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-stone-700 shadow-sm ring-1 ring-orange-100">
+        <span className="h-2 w-2 rounded-full bg-[#FF6B2B] animate-ping" />
         Loading Cravely...
       </div>
     </div>

@@ -25,18 +25,18 @@ export default function OffersPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-orange-100 bg-white p-6 shadow-xs">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-[#E85517]">
-            <Tag className="h-3.5 w-3.5" /> Student Offers & Rewards (Demo)
+            <Tag className="h-3.5 w-3.5" /> Student Offers & Rewards
           </span>
           <h1 className="mt-2 font-['Fraunces'] text-3xl font-bold text-stone-900">
             Campus Deals & Meetup Perks
           </h1>
           <p className="mt-1 text-sm text-stone-600">
-            12 demo coupons across communities, group orders, birthdays & campus kitchens.
+            12 student coupons across communities, group orders, birthdays & campus kitchens.
           </p>
         </div>
 
         <div className="rounded-2xl bg-[#FFF8F0] px-4 py-3 border border-orange-100 text-xs">
-          <p className="text-stone-500 font-semibold">Current Demo Cart</p>
+          <p className="text-stone-500 font-semibold">Current Cart</p>
           <p className="text-sm font-extrabold text-stone-900">
             Subtotal ₹{cartSubtotal} {couponDiscount > 0 ? `− ₹${couponDiscount} = ₹${cartTotal}` : ''}
           </p>

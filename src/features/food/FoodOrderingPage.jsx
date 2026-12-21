@@ -88,13 +88,13 @@ export default function FoodOrderingPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-orange-100 bg-white p-6 shadow-xs">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-[#E85517]">
-            <UtensilsCrossed className="h-3.5 w-3.5" /> Campus Food Discovery & Ordering (Demo)
+            <UtensilsCrossed className="h-3.5 w-3.5" /> Campus Food Discovery
           </span>
           <h1 className="mt-2 font-['Fraunces'] text-3xl font-bold text-stone-900">
             Order Solo or With Your Hostel
           </h1>
           <p className="mt-1 text-sm text-stone-600">
-            10 simulated campus kitchens & 30 customizable dishes. No real payment or delivery required.
+            10 campus kitchens & 30 customizable dishes. Plan and price your cart before ordering.
           </p>
         </div>
 
@@ -130,7 +130,7 @@ export default function FoodOrderingPage() {
             <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-end justify-between gap-3 text-white">
               <div>
                 <span className="rounded-full bg-[#FF6B2B] px-2.5 py-0.5 text-[10px] font-bold">
-                  ★ {selectedRestaurant.rating} Demo Rating · {selectedRestaurant.deliveryEstimate}
+                  ★ {selectedRestaurant.rating} · {selectedRestaurant.deliveryEstimate}
                 </span>
                 <h2 className="mt-1 font-['Fraunces'] text-2xl font-bold">
                   {selectedRestaurant.name}
