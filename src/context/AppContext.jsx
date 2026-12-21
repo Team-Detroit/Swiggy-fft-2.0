@@ -7,6 +7,10 @@ import { INITIAL_NOTIFICATIONS } from '../data/notificationsData';
 import { INITIAL_POSTS } from '../data/socialFeedData';
 import { CURRENT_USER_DEFAULT, STUDENTS } from '../data/studentsData';
 import { storageService } from '../services/storageService';
+import { communityService } from '../services/communityService';
+import { eventService } from '../services/eventService';
+import { offerService } from '../services/offerService';
+import { testSupabaseConnection } from '../services/supabaseConnectionService';
 
 const AppContext = createContext(null);
 
@@ -63,6 +67,39 @@ export function AppProvider({ children }) {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
   const [toast, setToast] = useState(null);
+  const [offers, setOffers] = useState(OFFERS);
+  const [supabaseStatus, setSupabaseStatus] = useState({ status: 'checking', connected: false });
+
+  useEffect(() => {
+    let active = true;
+    async function hydrateFromSupabase() {
+      const conn = await testSupabaseConnection();
+      if (!active) return;
+      setSupabaseStatus(conn);
+
+      if (conn.connected && conn.tableExists) {
+        const [commRes, evtRes, offRes] = await Promise.all([
+          communityService.fetchCommunities(),
+          eventService.fetchCelebrations(),
+          offerService.fetchActiveOffers(),
+        ]);
+        if (!active) return;
+        if (commRes.source === 'supabase' && commRes.data.length > 0) {
+          setCommunities((prev) => (prev.length === INITIAL_COMMUNITIES.length ? commRes.data : prev));
+        }
+        if (evtRes.source === 'supabase' && evtRes.data.length > 0) {
+          setEvents((prev) => (prev.length === INITIAL_EVENTS.length ? evtRes.data : prev));
+        }
+        if (offRes.source === 'supabase' && offRes.data.length > 0) {
+          setOffers(offRes.data);
+        }
+      }
+    }
+    hydrateFromSupabase();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const showToast = (message, type = 'success') => {
     setToast({ id: Date.now(), message, type });
@@ -533,6 +570,8 @@ export function AppProvider({ children }) {
     markAllNotificationsRead,
     globalSearch,
     setGlobalSearch,
+    offers,
+    supabaseStatus,
     toast,
     showToast,
   };
