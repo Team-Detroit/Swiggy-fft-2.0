@@ -66,7 +66,7 @@ export default function ResetPasswordPage() {
       await updatePassword(password);
       setDone(true);
       showToast('Password updated successfully!');
-      setTimeout(() => navigate('/', { replace: true }), 1600);
+      setTimeout(() => navigate('/app', { replace: true }), 1600);
     } catch (err) {
       setError(err?.message || 'Unable to update password.');
     } finally {

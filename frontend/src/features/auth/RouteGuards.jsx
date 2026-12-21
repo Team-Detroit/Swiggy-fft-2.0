@@ -43,7 +43,7 @@ export function PublicOnlyRoute({ children }) {
   if (loading) return <AuthGateLoader />;
 
   if (isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/app" replace />;
   }
 
   return children;

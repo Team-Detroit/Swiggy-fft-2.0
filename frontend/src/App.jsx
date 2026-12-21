@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { AppProvider } from './context/AppContext';
 import MainLayout from './layouts/MainLayout';
@@ -8,6 +8,7 @@ import Toast from './components/Toast';
 import CravelyLogo from './components/branding/CravelyLogo';
 import { ProtectedRoute, PublicOnlyRoute } from './features/auth/RouteGuards';
 
+const LandingPage = lazy(() => import('./features/landing/LandingPage'));
 const HomeFeedPage = lazy(() => import('./features/feed/HomeFeedPage'));
 const CraveMapPage = lazy(() => import('./features/map/CraveMapPage'));
 const CommunitiesPage = lazy(() => import('./features/communities/CommunitiesPage'));
@@ -56,6 +57,9 @@ export default function App() {
           <ScrollToTop />
           <Suspense fallback={<PageLoader />}>
             <Routes>
+              {/* Public Marketing Landing Page */}
+              <Route path="/" element={<LandingPage />} />
+
               {/* Auth Routes */}
               <Route
                 path="/login"
@@ -78,66 +82,41 @@ export default function App() {
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-              {/* Main Application Shell */}
+              {/* Authenticated Application Dashboard (/app/*) */}
               <Route
-                path="/*"
+                path="/app/*"
                 element={
-                  <MainLayout>
-                    <Suspense fallback={<PageLoader />}>
-                      <Routes>
-                        {/* Public Discovery Pages */}
-                        <Route path="/" element={<HomeFeedPage />} />
-                        <Route path="/explore" element={<ExplorePage />} />
-                        <Route path="/communities" element={<CommunitiesPage />} />
-                        <Route path="/communities/:id" element={<CommunityDetailPage />} />
-                        <Route path="/offers" element={<OffersPage />} />
-
-                        {/* Protected Authenticated Pages */}
-                        <Route
-                          path="/map"
-                          element={
-                            <ProtectedRoute>
-                              <CraveMapPage />
-                            </ProtectedRoute>
-                          }
-                        />
-                        <Route
-                          path="/events"
-                          element={
-                            <ProtectedRoute>
-                              <EventsPage />
-                            </ProtectedRoute>
-                          }
-                        />
-                        <Route
-                          path="/food"
-                          element={
-                            <ProtectedRoute>
-                              <FoodOrderingPage />
-                            </ProtectedRoute>
-                          }
-                        />
-                        <Route
-                          path="/planner"
-                          element={
-                            <ProtectedRoute>
-                              <SmartPlannerPage />
-                            </ProtectedRoute>
-                          }
-                        />
-                        <Route
-                          path="/profile"
-                          element={
-                            <ProtectedRoute>
-                              <ProfilePage />
-                            </ProtectedRoute>
-                          }
-                        />
-                      </Routes>
-                    </Suspense>
-                  </MainLayout>
+                  <ProtectedRoute>
+                    <MainLayout>
+                      <Suspense fallback={<PageLoader />}>
+                        <Routes>
+                          <Route index element={<HomeFeedPage />} />
+                          <Route path="cravemap" element={<CraveMapPage />} />
+                          <Route path="map" element={<Navigate to="/app/cravemap" replace />} />
+                          <Route path="communities" element={<CommunitiesPage />} />
+                          <Route path="communities/:id" element={<CommunityDetailPage />} />
+                          <Route path="explore" element={<ExplorePage />} />
+                          <Route path="events" element={<EventsPage />} />
+                          <Route path="food" element={<FoodOrderingPage />} />
+                          <Route path="planner" element={<SmartPlannerPage />} />
+                          <Route path="offers" element={<OffersPage />} />
+                          <Route path="profile" element={<ProfilePage />} />
+                        </Routes>
+                      </Suspense>
+                    </MainLayout>
+                  </ProtectedRoute>
                 }
               />
+
+              {/* Helpful legacy redirects */}
+              <Route path="/map" element={<Navigate to="/app/cravemap" replace />} />
+              <Route path="/communities" element={<Navigate to="/app/communities" replace />} />
+              <Route path="/explore" element={<Navigate to="/app/explore" replace />} />
+              <Route path="/events" element={<Navigate to="/app/events" replace />} />
+              <Route path="/food" element={<Navigate to="/app/food" replace />} />
+              <Route path="/planner" element={<Navigate to="/app/planner" replace />} />
+              <Route path="/offers" element={<Navigate to="/app/offers" replace />} />
+              <Route path="/profile" element={<Navigate to="/app/profile" replace />} />
             </Routes>
           </Suspense>
           <CartDrawer />

@@ -58,7 +58,7 @@ export default function AuthCallbackPage() {
           setStatus('success');
           setMessage('Your email is verified! Taking you into Cravely...');
           setTimeout(() => {
-            if (active) navigate('/', { replace: true });
+            if (active) navigate('/app', { replace: true });
           }, 1500);
         } else {
           setStatus('success');
@@ -106,7 +106,7 @@ export default function AuthCallbackPage() {
 
         {status === 'success' && (
           <Link
-            to="/"
+            to="/app"
             className="inline-block w-full rounded-2xl bg-gradient-to-r from-[#FF6B2B] to-[#FF5A5F] py-3 text-sm font-bold text-white"
           >
             Continue to Cravely

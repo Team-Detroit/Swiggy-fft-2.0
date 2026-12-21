@@ -27,22 +27,22 @@ import CravelyLogo from '../components/branding/CravelyLogo';
 import AvatarDisplay from '../features/avatar/AvatarDisplay';
 
 const LEFT_NAV = [
-  { to: '/', label: 'Home', icon: Home },
-  { to: '/map', label: 'CraveMap', icon: MapPin, badge: 'Live' },
-  { to: '/communities', label: 'Communities', icon: Users },
-  { to: '/explore', label: 'Explore', icon: Compass },
-  { to: '/events', label: 'Events', icon: Calendar },
-  { to: '/food', label: 'Food', icon: UtensilsCrossed },
-  { to: '/offers', label: 'Offers', icon: Tag },
-  { to: '/profile', label: 'Profile', icon: User },
+  { to: '/app', label: 'Home', icon: Home },
+  { to: '/app/cravemap', label: 'CraveMap', icon: MapPin, badge: 'Live' },
+  { to: '/app/communities', label: 'Communities', icon: Users },
+  { to: '/app/explore', label: 'Explore', icon: Compass },
+  { to: '/app/events', label: 'Events', icon: Calendar },
+  { to: '/app/food', label: 'Food', icon: UtensilsCrossed },
+  { to: '/app/offers', label: 'Offers', icon: Tag },
+  { to: '/app/profile', label: 'Profile', icon: User },
 ];
 
 const MOBILE_NAV = [
-  { to: '/', label: 'Home', icon: Home },
-  { to: '/map', label: 'CraveMap', icon: MapPin },
-  { to: '/communities', label: 'Tribes', icon: Users },
-  { to: '/food', label: 'Food', icon: UtensilsCrossed },
-  { to: '/profile', label: 'Profile', icon: User },
+  { to: '/app', label: 'Home', icon: Home },
+  { to: '/app/cravemap', label: 'CraveMap', icon: MapPin },
+  { to: '/app/communities', label: 'Tribes', icon: Users },
+  { to: '/app/food', label: 'Food', icon: UtensilsCrossed },
+  { to: '/app/profile', label: 'Profile', icon: User },
 ];
 
 export default function MainLayout({ children }) {
@@ -79,7 +79,7 @@ export default function MainLayout({ children }) {
   const handleGlobalSearchSubmit = (e) => {
     e.preventDefault();
     if (globalSearch.trim()) {
-      navigate('/explore');
+      navigate('/app/explore');
     }
   };
 
@@ -90,7 +90,7 @@ export default function MainLayout({ children }) {
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           {/* Logo + Campus Selector */}
           <div className="flex items-center gap-3">
-            <Link to="/" className="flex items-center group shrink-0">
+            <Link to="/app" className="flex items-center group shrink-0">
               <CravelyLogo size={36} showWordmark showTagline />
             </Link>
 
@@ -143,7 +143,7 @@ export default function MainLayout({ children }) {
           {/* Right Utilities */}
           <div className="flex items-center gap-2">
             <Link
-              to="/planner"
+              to="/app/planner"
               className="hidden items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1.5 text-xs font-bold text-[#E85517] hover:bg-orange-100 lg:inline-flex"
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -222,7 +222,7 @@ export default function MainLayout({ children }) {
             {/* User Auth Controls */}
             {isAuthenticated ? (
               <div className="flex items-center gap-2">
-                <Link to="/profile" className="shrink-0">
+                <Link to="/app/profile" className="shrink-0">
                   <AvatarDisplay
                     avatar={currentUser.avatar}
                     seed={currentUser.id}
@@ -275,7 +275,7 @@ export default function MainLayout({ children }) {
                 <NavLink
                   key={to}
                   to={to}
-                  end={to === '/'}
+                  end={to === '/app'}
                   className={({ isActive }) =>
                     `flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-sm font-bold transition ${
                       isActive
@@ -305,7 +305,7 @@ export default function MainLayout({ children }) {
                 Planning a hostel feast or department party?
               </p>
               <Link
-                to="/planner"
+                to="/app/planner"
                 className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-extrabold text-[#E85517] hover:bg-orange-50"
               >
                 <Sparkles className="h-3.5 w-3.5" />
@@ -327,14 +327,14 @@ export default function MainLayout({ children }) {
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-stone-400">
                   Trending Communities
                 </h3>
-                <Link to="/communities" className="text-xs font-bold text-[#FF6B2B] hover:underline">
+                <Link to="/app/communities" className="text-xs font-bold text-[#FF6B2B] hover:underline">
                   See all
                 </Link>
               </div>
               <div className="mt-3 space-y-2.5">
                 {trendingCommunities.map((c) => (
                   <div key={c.id} className="flex items-center justify-between gap-2">
-                    <Link to={`/communities/${c.id}`} className="flex items-center gap-2.5 min-w-0">
+                    <Link to={`/app/communities/${c.id}`} className="flex items-center gap-2.5 min-w-0">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-base">
                         {c.icon}
                       </span>
@@ -367,7 +367,7 @@ export default function MainLayout({ children }) {
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-stone-400">
                   Suggested Foodies
                 </h3>
-                <Link to="/explore" className="text-xs font-bold text-[#FF6B2B] hover:underline">
+                <Link to="/app/explore" className="text-xs font-bold text-[#FF6B2B] hover:underline">
                   Explore
                 </Link>
               </div>
@@ -406,7 +406,7 @@ export default function MainLayout({ children }) {
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-stone-400">
                   Upcoming Events
                 </h3>
-                <Link to="/events" className="text-xs font-bold text-[#FF6B2B] hover:underline">
+                <Link to="/app/events" className="text-xs font-bold text-[#FF6B2B] hover:underline">
                   All
                 </Link>
               </div>
@@ -414,7 +414,7 @@ export default function MainLayout({ children }) {
                 {upcomingEvents.map((e) => (
                   <Link
                     key={e.id}
-                    to="/events"
+                    to="/app/events"
                     className="block rounded-2xl bg-[#FFF8F0] p-2.5 hover:bg-orange-50"
                   >
                     <p className="text-xs font-bold text-stone-900 line-clamp-1">{e.title}</p>
@@ -432,7 +432,7 @@ export default function MainLayout({ children }) {
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-stone-400">
                   Trending Food
                 </h3>
-                <Link to="/food" className="text-xs font-bold text-[#FF6B2B] hover:underline">
+                <Link to="/app/food" className="text-xs font-bold text-[#FF6B2B] hover:underline">
                   Order
                 </Link>
               </div>
@@ -440,7 +440,7 @@ export default function MainLayout({ children }) {
                 {trendingFood.map((f) => (
                   <Link
                     key={f.id}
-                    to="/food"
+                    to="/app/food"
                     className="flex items-center gap-2.5 rounded-2xl p-1 hover:bg-orange-50/70"
                   >
                     <img
@@ -466,7 +466,7 @@ export default function MainLayout({ children }) {
           <NavLink
             key={to}
             to={to}
-            end={to === '/'}
+            end={to === '/app'}
             className={({ isActive }) =>
               `flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-[11px] font-bold ${
                 isActive ? 'text-[#FF6B2B]' : 'text-stone-500'
