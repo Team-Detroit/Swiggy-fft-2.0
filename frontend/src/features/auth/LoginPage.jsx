@@ -39,10 +39,6 @@ export default function LoginPage() {
       setError('Please enter your institution.');
       return;
     }
-    if (!hostelRoom.trim()) {
-      setError('Please enter your hostel & room number.');
-      return;
-    }
 
     setSubmitting(true);
     try {
@@ -129,7 +125,9 @@ export default function LoginPage() {
             />
           </div>
           <div>
-            <label className="text-xs font-bold text-stone-700">Hostel &amp; Room No.</label>
+            <label className="text-xs font-bold text-stone-700">
+              Hostel &amp; Room No. <span className="font-normal text-stone-400">(Optional)</span>
+            </label>
             <input
               type="text"
               value={hostelRoom}
