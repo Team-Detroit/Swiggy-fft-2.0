@@ -8,6 +8,7 @@ import { paymentService } from '../../services/paymentService';
 import { demoOrderWorkflow } from '../../services/demoOrderWorkflow';
 import DemoRazorpayModal from './DemoRazorpayModal';
 import GroupPaymentDashboard from './GroupPaymentDashboard';
+import StudentPickupOTP from '../pickup/StudentPickupOTP';
 import {
   OrderPaymentStatus,
   PaymentFailure,
@@ -28,6 +29,8 @@ export default function PaymentSummaryPage() {
   const [statusMessage, setStatusMessage] = useState('');
   const [verifiedPaymentId, setVerifiedPaymentId] = useState(null);
   const [demoModal, setDemoModal] = useState({ open: false, amount: 0, contributionId: null });
+  const [otpInput, setOtpInput] = useState('');
+  const [otpError, setOtpError] = useState('');
 
   const loadOrder = useCallback(async () => {
     setLoading(true);
@@ -56,7 +59,10 @@ export default function PaymentSummaryPage() {
       if (simRecord) {
         setOrderData(simRecord);
         const latestPay = simRecord.payments?.[0];
-        if (simRecord.order.status === 'PAID' || latestPay?.status === 'CAPTURED') {
+        if (
+          ['PAID', 'READY_FOR_PICKUP', 'PICKED_UP'].includes(simRecord.order.status) ||
+          latestPay?.status === 'CAPTURED'
+        ) {
           setUiState('success');
           setVerifiedPaymentId(latestPay?.razorpay_payment_id || null);
         } else if (latestPay?.status === 'PENDING') {
@@ -202,7 +208,70 @@ export default function PaymentSummaryPage() {
       </Link>
 
       {uiState === 'success' && (
-        <PaymentSuccess orderReference={order.order_reference} paymentId={verifiedPaymentId} />
+        <div className="space-y-4">
+          <PaymentSuccess orderReference={order.order_reference} paymentId={verifiedPaymentId} />
+          {order.simulated && orderData.otpData?.otp && order.status === 'READY_FOR_PICKUP' && (
+            <div className="space-y-4">
+              <StudentPickupOTP
+                order={order}
+                otp={orderData.otpData.otp}
+                otpState="ACTIVE"
+                expiresAt={orderData.otpData.expiresAt}
+                attemptsRemaining={
+                  orderData.otpData.maxAttempts - orderData.otpData.attempts
+                }
+                onRegenerate={() => {
+                  const regen = demoOrderWorkflow.regenerateOtp(order.order_reference);
+                  setOrderData({ ...regen });
+                  showToast('New 6-digit Pickup OTP generated!');
+                }}
+                regenerating={false}
+              />
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setOtpError('');
+                  try {
+                    demoOrderWorkflow.verifyPickupOtp(order.order_reference, otpInput);
+                    const updated = demoOrderWorkflow.getOrder(order.order_reference);
+                    setOrderData({ ...updated });
+                    setOtpInput('');
+                    showToast(`Order ${order.order_reference} Pickup Confirmed!`);
+                  } catch (err) {
+                    setOtpError(err.message);
+                  }
+                }}
+                className="rounded-3xl border border-orange-200 bg-white p-5 shadow-xs space-y-3"
+              >
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#E85517]">
+                  Enter Pickup OTP to Confirm Collection
+                </p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={otpInput}
+                    onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="Enter 6-digit OTP"
+                    className="flex-1 rounded-2xl border border-stone-200 bg-[#FFF8F0] px-4 py-2.5 text-center text-base font-extrabold tracking-[0.3em] outline-none focus:border-[#FF6B2B] focus:bg-white"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-2xl bg-[#FF6B2B] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#E85517] cursor-pointer"
+                  >
+                    Confirm Pickup
+                  </button>
+                </div>
+                {otpError && <p className="text-xs font-semibold text-rose-600">{otpError}</p>}
+              </form>
+            </div>
+          )}
+          {order.simulated && order.status === 'PICKED_UP' && (
+            <StudentPickupOTP order={order} otp={null} otpState="VERIFIED" />
+          )}
+        </div>
       )}
       {uiState === 'failure' && (
         <PaymentFailure message={statusMessage} onRetry={() => startRazorpayCheckout()} />
@@ -337,13 +406,13 @@ export default function PaymentSummaryPage() {
             ) : (
               <CreditCard className="h-4 w-4" />
             )}
-            {paying ? 'Opening Razorpay Test Checkout...' : `PROCEED TO PAYMENT · ₹${order.total}`}
+            {paying ? 'Opening Checkout...' : `PROCEED TO PAYMENT · ₹${order.total}`}
           </button>
         )}
 
         <p className="flex items-center justify-center gap-1.5 text-[11px] text-stone-400">
           <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-          Secured by Razorpay Test Mode · Server-side HMAC-SHA256 verification
+          Secured by Cravely Pay · Server-side verification
         </p>
       </div>
 
@@ -382,11 +451,13 @@ export default function PaymentSummaryPage() {
           });
           setDemoModal({ open: false, amount: 0, contributionId: null });
           if (res?.record) setOrderData({ ...res.record });
-          if (res?.record?.order?.status === 'PAID') {
+          if (
+            ['PAID', 'READY_FOR_PICKUP'].includes(res?.record?.order?.status)
+          ) {
             setVerifiedPaymentId(res.paymentId);
             setUiState('success');
           }
-          showToast('Your payment has been verified successfully.');
+          showToast('Payment confirmed! Your Pickup OTP is ready.');
         }}
         onFailure={() => {
           const res = demoOrderWorkflow.completePayment(order.order_reference, {

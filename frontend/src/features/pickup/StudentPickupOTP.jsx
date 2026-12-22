@@ -107,12 +107,8 @@ export default function StudentPickupOTP({
         <div className="rounded-3xl border border-stone-100 bg-[#FFF8F0] p-6 text-center space-y-2">
           <Clock className="mx-auto h-10 w-10 text-[#FF6B2B]" />
           <h3 className="text-sm font-bold text-stone-900">
-            Your 6-digit Pickup OTP will appear here once the kitchen marks your order{' '}
-            <span className="text-[#E85517]">READY FOR PICKUP</span>.
+            Complete payment to receive your 6-digit Pickup OTP.
           </h3>
-          <p className="text-xs text-stone-500">
-            Payment completion alone does not generate a pickup OTP.
-          </p>
         </div>
       )}
     </div>

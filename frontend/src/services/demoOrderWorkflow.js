@@ -149,10 +149,26 @@ export const demoOrderWorkflow = {
       );
       const allPaid = rec.contributions.every((c) => c.status === 'PAID');
       if (allPaid) {
-        rec.order.status = 'PAID';
+        rec.order.status = 'READY_FOR_PICKUP';
+        rec.order.pickup_status = 'PENDING';
+        rec.otpData = {
+          otp: generateSecureBrowserOtp(),
+          expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+          attempts: 0,
+          maxAttempts: 5,
+          isActive: true,
+        };
       }
     } else {
-      rec.order.status = 'PAID';
+      rec.order.status = 'READY_FOR_PICKUP';
+      rec.order.pickup_status = 'PENDING';
+      rec.otpData = {
+        otp: generateSecureBrowserOtp(),
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+        attempts: 0,
+        maxAttempts: 5,
+        isActive: true,
+      };
     }
 
     saveAll(all);

@@ -6,7 +6,7 @@ import { demoOrderWorkflow } from '../../services/demoOrderWorkflow';
 import { useApp } from '../../context/AppContext';
 import StudentPickupOTP from './StudentPickupOTP';
 
-const STEPS = ['PENDING_PAYMENT', 'PAID', 'PREPARING', 'READY_FOR_PICKUP', 'PICKED_UP'];
+const STEPS = ['PENDING_PAYMENT', 'READY_FOR_PICKUP', 'PICKED_UP'];
 
 export default function PickupStatusPage() {
   const { orderRef } = useParams();
@@ -16,6 +16,8 @@ export default function PickupStatusPage() {
   const [regenerating, setRegenerating] = useState(false);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
+  const [otpInput, setOtpInput] = useState('');
+  const [otpError, setOtpError] = useState('');
 
   const loadStatus = useCallback(async () => {
     setLoading(true);
@@ -56,13 +58,16 @@ export default function PickupStatusPage() {
     }
   };
 
-  const handleDemoTransition = async (nextStatus) => {
+  const handleConfirmPickup = async (e) => {
+    e.preventDefault();
+    setOtpError('');
     try {
-      demoOrderWorkflow.transitionStatus(orderRef, nextStatus);
-      showToast(`Kitchen: ${orderRef} -> ${nextStatus.replace(/_/g, ' ')}`);
+      demoOrderWorkflow.verifyPickupOtp(orderRef, otpInput);
+      setOtpInput('');
+      showToast(`Order ${orderRef} Pickup Confirmed!`);
       await loadStatus();
     } catch (err) {
-      showToast(err.message, 'error');
+      setOtpError(err.message);
     }
   };
 
@@ -110,7 +115,7 @@ export default function PickupStatusPage() {
         <p className="text-[11px] font-extrabold uppercase tracking-wider text-stone-400 mb-3">
           Order Lifecycle
         </p>
-        <div className="grid grid-cols-5 gap-1.5 text-center">
+        <div className="grid grid-cols-3 gap-2 text-center">
           {STEPS.map((step, idx) => {
             const done = currentIdx >= idx;
             return (
@@ -143,40 +148,33 @@ export default function PickupStatusPage() {
         regenerating={regenerating}
       />
 
-      {data.order.simulated && (
-        <div className="rounded-3xl border border-amber-200 bg-amber-50/80 p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-amber-900">
-              Kitchen &amp; Staff Controls
-            </p>
-            <Link
-              to="/app/staff/pickup"
-              className="text-xs font-bold text-[#E85517] underline"
+      {data.order.simulated && data.order.status === 'READY_FOR_PICKUP' && (
+        <form
+          onSubmit={handleConfirmPickup}
+          className="rounded-3xl border border-orange-200 bg-white p-5 shadow-xs space-y-3"
+        >
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#E85517]">
+            Enter Pickup OTP to Confirm Collection
+          </p>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              value={otpInput}
+              onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              placeholder="Enter 6-digit OTP"
+              className="flex-1 rounded-2xl border border-stone-200 bg-[#FFF8F0] px-4 py-2.5 text-center text-base font-extrabold tracking-[0.3em] outline-none focus:border-[#FF6B2B] focus:bg-white"
+            />
+            <button
+              type="submit"
+              className="rounded-2xl bg-[#FF6B2B] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#E85517] cursor-pointer"
             >
-              Open Staff Verification Counter →
-            </Link>
+              Confirm Pickup
+            </button>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {data.order.status === 'PAID' && (
-              <button
-                type="button"
-                onClick={() => handleDemoTransition('PREPARING')}
-                className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-white cursor-pointer"
-              >
-                Start Preparing
-              </button>
-            )}
-            {data.order.status === 'PREPARING' && (
-              <button
-                type="button"
-                onClick={() => handleDemoTransition('READY_FOR_PICKUP')}
-                className="rounded-xl bg-[#FF6B2B] px-4 py-2 text-xs font-bold text-white cursor-pointer"
-              >
-                Mark Ready + Generate 6-Digit OTP
-              </button>
-            )}
-          </div>
-        </div>
+          {otpError && <p className="text-xs font-semibold text-rose-600">{otpError}</p>}
+        </form>
       )}
     </div>
   );

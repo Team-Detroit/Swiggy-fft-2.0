@@ -31,18 +31,18 @@ export function PaymentSuccess({ orderReference, paymentId }) {
     <div className="rounded-3xl border border-emerald-200 bg-emerald-50/70 p-6 text-center space-y-3">
       <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
       <h2 className="font-['Fraunces'] text-2xl font-bold text-stone-900">
-        Your payment has been verified successfully.
+        Payment Confirmed!
       </h2>
       <p className="text-xs text-stone-600">
-        Order <strong>{orderReference}</strong> is now <strong>PAID</strong>.
-        {paymentId ? ` Payment ID: ${paymentId}` : ''}
+        Order <strong>{orderReference}</strong> is paid and ready for pickup.
+        {paymentId ? ` Reference: ${paymentId}` : ''}
       </p>
       <div className="flex flex-wrap justify-center gap-3 pt-2">
         <Link
           to={`/app/orders/${orderReference}/pickup`}
           className="rounded-2xl bg-[#FF6B2B] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#E85517]"
         >
-          Track Order &amp; Pickup OTP →
+          View Pickup OTP &amp; Confirm Pickup →
         </Link>
         <Link
           to="/app/profile"
