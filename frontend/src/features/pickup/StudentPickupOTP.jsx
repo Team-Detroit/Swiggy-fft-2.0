@@ -42,23 +42,16 @@ export default function StudentPickupOTP({
         </span>
       </div>
 
-      {otpState === 'ACTIVE' && otp && (
+      {otpState === 'ACTIVE' && (
         <div className="rounded-3xl bg-gradient-to-br from-[#FFF1E0] to-[#FFF8F0] p-6 text-center border border-orange-200 space-y-3">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#E85517] shadow-xs">
-            <KeyRound className="h-3.5 w-3.5" /> Your Pickup OTP
+            <KeyRound className="h-3.5 w-3.5" /> Pickup OTP Sent to Email
           </div>
-          <div className="flex justify-center gap-2 py-2">
-            {otp.split('').map((digit, idx) => (
-              <span
-                key={idx}
-                className="flex h-12 w-10 items-center justify-center rounded-2xl bg-white text-2xl font-extrabold text-[#1E1B18] shadow-sm ring-1 ring-orange-200"
-              >
-                {digit}
-              </span>
-            ))}
-          </div>
-          <p className="text-xs font-semibold text-stone-700">
-            Share this OTP with the authorized pickup staff when collecting your food.
+          <p className="text-sm font-bold text-stone-900">
+            Check your registered email inbox for your 6-digit Pickup OTP.
+          </p>
+          <p className="text-xs text-stone-600">
+            For security, your OTP is delivered by email and is not displayed on the website.
           </p>
           <div className="flex items-center justify-center gap-4 text-[11px] font-bold text-stone-500">
             <span className="inline-flex items-center gap-1 text-[#E85517]">

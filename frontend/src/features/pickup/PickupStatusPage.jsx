@@ -6,6 +6,8 @@ import { demoOrderWorkflow } from '../../services/demoOrderWorkflow';
 import { useApp } from '../../context/AppContext';
 import StudentPickupOTP from './StudentPickupOTP';
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
 const STEPS = ['PENDING_PAYMENT', 'READY_FOR_PICKUP', 'PICKED_UP'];
 
 export default function PickupStatusPage() {
@@ -62,7 +64,17 @@ export default function PickupStatusPage() {
     e.preventDefault();
     setOtpError('');
     try {
-      demoOrderWorkflow.verifyPickupOtp(orderRef, otpInput);
+      if (API_BASE) {
+        const res = await fetch(`${API_BASE}/api/payments/qr-verify-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderReference: orderRef, otp: otpInput }),
+        });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error || 'Invalid OTP.');
+      } else {
+        demoOrderWorkflow.verifyPickupOtp(orderRef, otpInput);
+      }
       setOtpInput('');
       showToast(`Order ${orderRef} Pickup Confirmed!`);
       await loadStatus();

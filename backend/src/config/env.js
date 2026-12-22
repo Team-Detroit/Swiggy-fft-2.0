@@ -15,6 +15,8 @@ export const config = {
     process.env.OTP_HMAC_SECRET?.trim() ||
     process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
     '',
+  resendApiKey: process.env.RESEND_API_KEY?.trim() || '',
+  emailFrom: process.env.EMAIL_FROM?.trim() || 'Cravely <onboarding@resend.dev>',
 };
 
 export function isRazorpayConfigured() {

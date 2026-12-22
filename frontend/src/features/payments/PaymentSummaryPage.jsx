@@ -7,6 +7,7 @@ import { useApp } from '../../context/AppContext';
 import { paymentService } from '../../services/paymentService';
 import { demoOrderWorkflow } from '../../services/demoOrderWorkflow';
 import DemoRazorpayModal from './DemoRazorpayModal';
+import { MailCheck } from 'lucide-react';
 import GroupPaymentDashboard from './GroupPaymentDashboard';
 import StudentPickupOTP from '../pickup/StudentPickupOTP';
 import {
@@ -15,6 +16,8 @@ import {
   PaymentPending,
   PaymentSuccess,
 } from './PaymentStatusViews';
+
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 export default function PaymentSummaryPage() {
   const { orderRef } = useParams();
@@ -31,6 +34,7 @@ export default function PaymentSummaryPage() {
   const [demoModal, setDemoModal] = useState({ open: false, amount: 0, contributionId: null });
   const [otpInput, setOtpInput] = useState('');
   const [otpError, setOtpError] = useState('');
+  const [emailNotice, setEmailNotice] = useState({ sent: true, reason: '' });
 
   const loadOrder = useCallback(async () => {
     setLoading(true);
@@ -210,32 +214,48 @@ export default function PaymentSummaryPage() {
       {uiState === 'success' && (
         <div className="space-y-4">
           <PaymentSuccess orderReference={order.order_reference} paymentId={verifiedPaymentId} />
-          {order.simulated && orderData.otpData?.otp && order.status === 'READY_FOR_PICKUP' && (
+          {order.status !== 'PICKED_UP' && (
             <div className="space-y-4">
-              <StudentPickupOTP
-                order={order}
-                otp={orderData.otpData.otp}
-                otpState="ACTIVE"
-                expiresAt={orderData.otpData.expiresAt}
-                attemptsRemaining={
-                  orderData.otpData.maxAttempts - orderData.otpData.attempts
-                }
-                onRegenerate={() => {
-                  const regen = demoOrderWorkflow.regenerateOtp(order.order_reference);
-                  setOrderData({ ...regen });
-                  showToast('New 6-digit Pickup OTP generated!');
-                }}
-                regenerating={false}
-              />
+              <div className="rounded-3xl border border-orange-200 bg-gradient-to-br from-[#FFF1E0] to-white p-5 space-y-2">
+                <div className="flex items-center gap-2 text-sm font-bold text-[#E85517]">
+                  <MailCheck className="h-5 w-5" />
+                  <span>6-Digit Pickup OTP Sent to Your Email</span>
+                </div>
+                <p className="text-xs text-stone-700 leading-relaxed">
+                  For your security, the Pickup OTP is not shown on the website. Check{' '}
+                  <strong>{user?.email || 'your registered email'}</strong> and enter the 6-digit
+                  code below to confirm your pickup.
+                </p>
+                {!emailNotice.sent && emailNotice.reason && (
+                  <p className="rounded-xl bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-800">
+                    Email notice: {emailNotice.reason}
+                  </p>
+                )}
+              </div>
 
               <form
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
                   setOtpError('');
                   try {
-                    demoOrderWorkflow.verifyPickupOtp(order.order_reference, otpInput);
-                    const updated = demoOrderWorkflow.getOrder(order.order_reference);
-                    setOrderData({ ...updated });
+                    if (API_BASE) {
+                      const res = await fetch(`${API_BASE}/api/payments/qr-verify-otp`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          orderReference: order.order_reference,
+                          otp: otpInput,
+                        }),
+                      });
+                      const data = await res.json();
+                      if (!res.ok) throw new Error(data.error || 'Invalid OTP.');
+                    } else {
+                      demoOrderWorkflow.verifyPickupOtp(order.order_reference, otpInput);
+                    }
+                    setOrderData((prev) => ({
+                      ...prev,
+                      order: { ...prev.order, status: 'PICKED_UP', pickup_status: 'VERIFIED' },
+                    }));
                     setOtpInput('');
                     showToast(`Order ${order.order_reference} Pickup Confirmed!`);
                   } catch (err) {
@@ -245,7 +265,7 @@ export default function PaymentSummaryPage() {
                 className="rounded-3xl border border-orange-200 bg-white p-5 shadow-xs space-y-3"
               >
                 <p className="text-xs font-extrabold uppercase tracking-wider text-[#E85517]">
-                  Enter Pickup OTP to Confirm Collection
+                  Enter Pickup OTP from Email to Confirm Collection
                 </p>
                 <div className="flex gap-2">
                   <input
@@ -268,7 +288,7 @@ export default function PaymentSummaryPage() {
               </form>
             </div>
           )}
-          {order.simulated && order.status === 'PICKED_UP' && (
+          {order.status === 'PICKED_UP' && (
             <StudentPickupOTP order={order} otp={null} otpState="VERIFIED" />
           )}
         </div>
@@ -443,13 +463,19 @@ export default function PaymentSummaryPage() {
         orderReference={order.order_reference}
         amount={demoModal.amount}
         description={order.event_name || `Cravely Order ${order.order_reference}`}
-        onSuccess={(method) => {
+        userEmail={user?.email || ''}
+        userName={profile?.full_name || ''}
+        onSuccess={(method, meta = {}) => {
           const res = demoOrderWorkflow.completePayment(order.order_reference, {
             outcome: 'success',
             contributionId: demoModal.contributionId,
             method,
           });
           setDemoModal({ open: false, amount: 0, contributionId: null });
+          setEmailNotice({
+            sent: meta.emailSent !== false,
+            reason: meta.emailReason || '',
+          });
           if (res?.record) setOrderData({ ...res.record });
           if (
             ['PAID', 'READY_FOR_PICKUP'].includes(res?.record?.order?.status)
@@ -457,7 +483,7 @@ export default function PaymentSummaryPage() {
             setVerifiedPaymentId(res.paymentId);
             setUiState('success');
           }
-          showToast('Payment confirmed! Your Pickup OTP is ready.');
+          showToast('Payment confirmed! Check your email for the 6-digit Pickup OTP.');
         }}
         onFailure={() => {
           const res = demoOrderWorkflow.completePayment(order.order_reference, {

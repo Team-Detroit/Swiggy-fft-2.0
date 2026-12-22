@@ -20,6 +20,7 @@ const SmartPlannerPage = lazy(() => import('./features/planner/SmartPlannerPage'
 const OffersPage = lazy(() => import('./features/offers/OffersPage'));
 const ProfilePage = lazy(() => import('./features/profile/ProfilePage'));
 const PaymentSummaryPage = lazy(() => import('./features/payments/PaymentSummaryPage'));
+const MobilePayConfirmPage = lazy(() => import('./features/payments/MobilePayConfirmPage'));
 const PickupStatusPage = lazy(() => import('./features/pickup/PickupStatusPage'));
 const StaffPickupVerificationPage = lazy(() => import('./features/pickup/StaffPickupVerificationPage'));
 
@@ -84,6 +85,7 @@ export default function App() {
               <Route path="/auth/callback" element={<AuthCallbackPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route path="/pay-confirm/:orderRef" element={<MobilePayConfirmPage />} />
 
               {/* Authenticated Application Dashboard (/app/*) */}
               <Route
