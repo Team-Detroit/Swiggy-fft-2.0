@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Clock, Loader2, ShieldCheck, XCircle } from 'lucide-react';
 import CravelyLogo from '../../components/branding/CravelyLogo';
 import { demoOrderWorkflow } from '../../services/demoOrderWorkflow';
+import { supabase } from '../../lib/supabase';
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
@@ -22,6 +23,8 @@ export default function MobilePayConfirmPage() {
     setSubmitting(true);
     setError('');
     try {
+      const confirmedAt = new Date().toISOString();
+
       if (API_BASE) {
         const res = await fetch(`${API_BASE}/api/payments/qr-confirm`, {
           method: 'POST',
@@ -52,8 +55,23 @@ export default function MobilePayConfirmPage() {
 
       if (typeof BroadcastChannel !== 'undefined') {
         const ch = new BroadcastChannel('cravely_qr_pay');
-        ch.postMessage({ orderReference: orderRef, decision });
+        ch.postMessage({ orderReference: orderRef, decision, confirmedAt });
         ch.close();
+      }
+
+      // Cross-device realtime notification to the website (mobile -> desktop)
+      if (supabase) {
+        const rt = supabase.channel(`cravely-qr-${orderRef}`);
+        rt.subscribe(async (status) => {
+          if (status === 'SUBSCRIBED') {
+            await rt.send({
+              type: 'broadcast',
+              event: 'qr_decision',
+              payload: { orderReference: orderRef, decision, confirmedAt },
+            });
+            setTimeout(() => supabase.removeChannel(rt), 1000);
+          }
+        });
       }
     } catch (err) {
       setError(err.message);

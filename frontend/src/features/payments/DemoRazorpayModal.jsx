@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { ExternalLink, QrCode, ShieldCheck, Smartphone, X } from 'lucide-react';
 import CravelyLogo from '../../components/branding/CravelyLogo';
+import { supabase } from '../../lib/supabase';
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
@@ -20,8 +21,26 @@ export default function DemoRazorpayModal({
     amount
   )}&email=${encodeURIComponent(userEmail || '')}&name=${encodeURIComponent(userName || '')}`;
 
+  const onSuccessRef = useRef(onSuccess);
+  const onDismissRef = useRef(onDismiss);
+  useEffect(() => {
+    onSuccessRef.current = onSuccess;
+    onDismissRef.current = onDismiss;
+  }, [onSuccess, onDismiss]);
+
   useEffect(() => {
     if (!open || !orderReference) return;
+
+    let handled = false;
+    const triggerDecision = (decision, meta = {}) => {
+      if (handled) return;
+      handled = true;
+      if (decision === 'yes') {
+        onSuccessRef.current('upi', meta);
+      } else {
+        onDismissRef.current();
+      }
+    };
 
     // 1. Cross-tab BroadcastChannel listener (same browser)
     let channel = null;
@@ -29,16 +48,25 @@ export default function DemoRazorpayModal({
       channel = new BroadcastChannel('cravely_qr_pay');
       channel.onmessage = (event) => {
         if (event.data?.orderReference === orderReference) {
-          if (event.data.decision === 'yes') {
-            onSuccess('upi', { emailSent: true });
-          } else {
-            onDismiss();
-          }
+          triggerDecision(event.data.decision, { confirmedAt: event.data.confirmedAt });
         }
       };
     }
 
-    // 2. Backend polling when mobile phone scans QR and taps Yes/No
+    // 2. Supabase Realtime Broadcast listener (cross-device: mobile -> laptop)
+    let rtChannel = null;
+    if (supabase) {
+      rtChannel = supabase
+        .channel(`cravely-qr-${orderReference}`)
+        .on('broadcast', { event: 'qr_decision' }, ({ payload }) => {
+          if (payload?.orderReference === orderReference) {
+            triggerDecision(payload.decision, { confirmedAt: payload.confirmedAt });
+          }
+        })
+        .subscribe();
+    }
+
+    // 3. Backend polling when mobile phone scans QR and taps Yes/No
     let timer = null;
     if (API_BASE) {
       timer = setInterval(async () => {
@@ -49,22 +77,23 @@ export default function DemoRazorpayModal({
           const data = await res.json();
           if (data.status === 'PAID' || data.status === 'READY_FOR_PICKUP' || data.status === 'PICKED_UP') {
             clearInterval(timer);
-            onSuccess('upi', { confirmedAt: data.confirmedAt });
+            triggerDecision('yes', { confirmedAt: data.confirmedAt });
           } else if (data.status === 'CANCELLED') {
             clearInterval(timer);
-            onDismiss();
+            triggerDecision('no');
           }
         } catch {
           // ignore transient poll errors
         }
-      }, 2500);
+      }, 2000);
     }
 
     return () => {
       if (channel) channel.close();
+      if (rtChannel && supabase) supabase.removeChannel(rtChannel);
       if (timer) clearInterval(timer);
     };
-  }, [open, orderReference, onSuccess, onDismiss]);
+  }, [open, orderReference]);
 
   if (!open) return null;
 
