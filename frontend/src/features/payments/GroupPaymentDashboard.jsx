@@ -77,7 +77,7 @@ export default function GroupPaymentDashboard({
                   onClick={() => onSimulatePeerPay(c.id)}
                   className="rounded-xl bg-amber-100 px-3 py-1.5 font-bold text-amber-900 hover:bg-amber-200 cursor-pointer"
                 >
-                  Simulate Peer Pay ₹{c.amount}
+                  Mark Share Paid ₹{c.amount}
                 </button>
               ) : (
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 font-bold text-amber-700">

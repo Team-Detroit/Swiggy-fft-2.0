@@ -59,7 +59,7 @@ export default function PickupStatusPage() {
   const handleDemoTransition = async (nextStatus) => {
     try {
       demoOrderWorkflow.transitionStatus(orderRef, nextStatus);
-      showToast(`Simulated Kitchen: ${orderRef} -> ${nextStatus.replace(/_/g, ' ')}`);
+      showToast(`Kitchen: ${orderRef} -> ${nextStatus.replace(/_/g, ' ')}`);
       await loadStatus();
     } catch (err) {
       showToast(err.message, 'error');
@@ -147,7 +147,7 @@ export default function PickupStatusPage() {
         <div className="rounded-3xl border border-amber-200 bg-amber-50/80 p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-extrabold uppercase tracking-wider text-amber-900">
-              Demo Kitchen &amp; Staff Simulator
+              Kitchen &amp; Staff Controls
             </p>
             <Link
               to="/app/staff/pickup"
@@ -163,7 +163,7 @@ export default function PickupStatusPage() {
                 onClick={() => handleDemoTransition('PREPARING')}
                 className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-white cursor-pointer"
               >
-                Simulate: Start Preparing
+                Start Preparing
               </button>
             )}
             {data.order.status === 'PREPARING' && (
@@ -172,7 +172,7 @@ export default function PickupStatusPage() {
                 onClick={() => handleDemoTransition('READY_FOR_PICKUP')}
                 className="rounded-xl bg-[#FF6B2B] px-4 py-2 text-xs font-bold text-white cursor-pointer"
               >
-                Simulate: Mark Ready + Generate 6-Digit OTP
+                Mark Ready + Generate 6-Digit OTP
               </button>
             )}
           </div>

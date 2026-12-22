@@ -24,7 +24,7 @@ export default function DemoRazorpayModal({
             <CravelyLogo size={32} showWordmark={false} />
             <div>
               <p className="text-xs font-extrabold tracking-wide text-[#FBBF24]">
-                RAZORPAY TEST MODE (SIMULATED)
+                RAZORPAY TEST CHECKOUT
               </p>
               <p className="text-sm font-bold">{description || `Order ${orderReference}`}</p>
             </div>
@@ -47,7 +47,7 @@ export default function DemoRazorpayModal({
 
           <div className="space-y-2">
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-stone-400">
-              Select Simulated Payment Method
+              Select Payment Method
             </p>
             <div className="grid grid-cols-2 gap-2.5">
               <button
@@ -82,7 +82,7 @@ export default function DemoRazorpayModal({
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 py-3 text-sm font-bold text-white shadow-md hover:bg-emerald-700 cursor-pointer"
             >
               <CheckCircle2 className="h-4 w-4" />
-              Simulate Payment Success (₹{amount})
+              Pay ₹{amount} Now
             </button>
 
             <button
@@ -91,13 +91,13 @@ export default function DemoRazorpayModal({
               className="flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
             >
               <XCircle className="h-4 w-4" />
-              Simulate Payment Failed
+              Test Failed Payment
             </button>
           </div>
 
           <p className="flex items-center justify-center gap-1.5 text-[11px] text-stone-400">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-            Simulated demo checkout — no real money is charged
+            Secured by Razorpay Test Mode
           </p>
         </div>
       </div>

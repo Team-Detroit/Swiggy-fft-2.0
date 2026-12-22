@@ -300,8 +300,8 @@ export default function PaymentSummaryPage() {
         )}
 
         {order.simulated && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-900">
-            <span>Simulated Razorpay Test Mode active (no real money charged).</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#FFF8F0] px-4 py-2.5 text-xs font-semibold text-stone-700 border border-orange-100">
+            <span>Payment Mode</span>
             {order.status === 'PENDING_PAYMENT' && (
               <div className="flex gap-1.5">
                 {['individual', 'organizer', 'split'].map((m) => (
@@ -312,11 +312,10 @@ export default function PaymentSummaryPage() {
                       const updated = demoOrderWorkflow.setPaymentMode(order.order_reference, m);
                       if (updated) setOrderData({ ...updated });
                     }}
-                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize cursor-pointer ${
-                      order.payment_mode === m
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize cursor-pointer ${order.payment_mode === m
                         ? 'bg-[#FF6B2B] text-white'
                         : 'bg-white text-stone-700'
-                    }`}
+                      }`}
                   >
                     {m}
                   </button>
@@ -396,7 +395,7 @@ export default function PaymentSummaryPage() {
           });
           setDemoModal({ open: false, amount: 0, contributionId: null });
           if (res?.record) setOrderData({ ...res.record });
-          setStatusMessage('Simulated payment failure.');
+          setStatusMessage('Payment was unsuccessful. Please try again.');
           setUiState('failure');
         }}
         onDismiss={() => {
