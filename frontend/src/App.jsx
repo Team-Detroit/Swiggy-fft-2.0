@@ -19,6 +19,9 @@ const FoodOrderingPage = lazy(() => import('./features/food/FoodOrderingPage'));
 const SmartPlannerPage = lazy(() => import('./features/planner/SmartPlannerPage'));
 const OffersPage = lazy(() => import('./features/offers/OffersPage'));
 const ProfilePage = lazy(() => import('./features/profile/ProfilePage'));
+const PaymentSummaryPage = lazy(() => import('./features/payments/PaymentSummaryPage'));
+const PickupStatusPage = lazy(() => import('./features/pickup/PickupStatusPage'));
+const StaffPickupVerificationPage = lazy(() => import('./features/pickup/StaffPickupVerificationPage'));
 
 const LoginPage = lazy(() => import('./features/auth/LoginPage'));
 const SignupPage = lazy(() => import('./features/auth/SignupPage'));
@@ -101,6 +104,9 @@ export default function App() {
                           <Route path="planner" element={<SmartPlannerPage />} />
                           <Route path="offers" element={<OffersPage />} />
                           <Route path="profile" element={<ProfilePage />} />
+                          <Route path="orders/:orderRef/pay" element={<PaymentSummaryPage />} />
+                          <Route path="orders/:orderRef/pickup" element={<PickupStatusPage />} />
+                          <Route path="staff/pickup" element={<StaffPickupVerificationPage />} />
                         </Routes>
                       </Suspense>
                     </MainLayout>

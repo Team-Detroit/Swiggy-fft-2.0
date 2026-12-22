@@ -502,21 +502,23 @@ export function AppProvider({ children }) {
     });
   };
 
-  const placeDemoOrder = () => {
+  const placeDemoOrder = (explicitRef = null) => {
     if (cart.length === 0) return null;
     const newOrder = {
-      id: `CRV-${Math.floor(1000 + Math.random() * 9000)}`,
+      id: explicitRef || `CRV-${Math.floor(1000 + Math.random() * 9000)}`,
       date: 'Just now',
-      type: groupOrder ? `Group Order · ${groupOrder.label}` : 'Solo Demo Order',
+      type: groupOrder ? `Group Order · ${groupOrder.label}` : 'Solo Order',
+      subtotal: cartSubtotal,
+      discount: couponDiscount,
       total: cartTotal,
       coupon: appliedCoupon,
-      items: cart.map((c) => ({ name: c.name, qty: c.qty, unitPrice: c.unitPrice })),
+      items: cart.map((c) => ({ name: c.name, qty: c.qty, unitPrice: c.unitPrice, summary: c.summary })),
     };
     setOrders((prev) => [newOrder, ...prev]);
     setCart([]);
     setAppliedCoupon(null);
     setGroupOrder(null);
-    showToast(`Demo Order ${newOrder.id} confirmed!`);
+    showToast(`Order ${newOrder.id} created!`);
     return newOrder;
   };
 

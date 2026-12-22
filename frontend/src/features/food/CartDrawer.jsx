@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { CheckCircle2, Minus, Plus, ShoppingBag, Sparkles, Tag, Trash2, Users, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { CheckCircle2, Loader2, Minus, Plus, ShoppingBag, Sparkles, Tag, Trash2, Users, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { OFFERS } from '../../data/foodCatalogData';
+import { paymentService } from '../../services/paymentService';
 
 export default function CartDrawer() {
   const {
@@ -21,8 +23,11 @@ export default function CartDrawer() {
     placeDemoOrder,
   } = useApp();
 
+  const navigate = useNavigate();
   const [couponCode, setCouponCode] = useState('');
   const [recentOrder, setRecentOrder] = useState(null);
+  const [paymentMode, setPaymentMode] = useState('individual');
+  const [creatingOrder, setCreatingOrder] = useState(false);
 
   if (!isCartOpen) return null;
 
@@ -32,9 +37,30 @@ export default function CartDrawer() {
     if (applyCoupon(couponCode)) setCouponCode('');
   };
 
-  const handleCheckout = () => {
-    const order = placeDemoOrder();
-    if (order) setRecentOrder(order);
+  const handleCheckout = async () => {
+    setCreatingOrder(true);
+    try {
+      const created = await paymentService.createOrder({
+        items: cart,
+        couponCode: appliedCoupon,
+        orderType: groupOrder ? 'group' : 'solo',
+        paymentMode: groupOrder ? paymentMode : 'individual',
+        eventName: groupOrder?.label || null,
+        participantCount: groupOrder?.participants?.length || 1,
+      });
+      const ref = created.order.order_reference;
+      placeDemoOrder(ref);
+      setIsCartOpen(false);
+      navigate(`/app/orders/${ref}/pay`);
+    } catch {
+      const localOrder = placeDemoOrder();
+      if (localOrder) {
+        setIsCartOpen(false);
+        navigate(`/app/orders/${localOrder.id}/pay`);
+      }
+    } finally {
+      setCreatingOrder(false);
+    }
   };
 
   const close = () => {
@@ -92,14 +118,33 @@ export default function CartDrawer() {
           ) : (
             <>
               {groupOrder && (
-                <div className="rounded-2xl bg-emerald-50 p-3 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">
+                <div className="rounded-2xl bg-emerald-50 p-3 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200 space-y-2">
                   <div className="flex items-center gap-1.5 font-bold">
                     <Users className="h-4 w-4 text-emerald-600" />
                     Group Order: {groupOrder.label}
                   </div>
-                  <p className="mt-1 text-[11px] text-emerald-700">
+                  <p className="text-[11px] text-emerald-700">
                     Participants: {groupOrder.participants.join(', ')}
                   </p>
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {[
+                      { id: 'organizer', label: 'Organizer Pays All' },
+                      { id: 'split', label: 'Equal Split' },
+                    ].map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setPaymentMode(m.id)}
+                        className={`rounded-full px-2.5 py-1 text-[10px] font-bold cursor-pointer ${
+                          paymentMode === m.id
+                            ? 'bg-emerald-700 text-white'
+                            : 'bg-white text-emerald-800'
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
 
@@ -225,11 +270,12 @@ export default function CartDrawer() {
             </div>
             <button
               type="button"
+              disabled={creatingOrder}
               onClick={handleCheckout}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#FF6B2B] to-[#FF5A5F] py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/25 cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#FF6B2B] to-[#FF5A5F] py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/25 disabled:opacity-60 cursor-pointer"
             >
-              <Sparkles className="h-4 w-4" />
-              Save Order Summary · ₹{cartTotal}
+              {creatingOrder ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+              {creatingOrder ? 'Preparing Order...' : `Proceed to Order Summary · ₹${cartTotal}`}
             </button>
           </div>
         )}

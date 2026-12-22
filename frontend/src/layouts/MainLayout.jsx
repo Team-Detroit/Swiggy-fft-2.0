@@ -47,7 +47,8 @@ const MOBILE_NAV = [
 
 export default function MainLayout({ children }) {
   const navigate = useNavigate();
-  const { isAuthenticated, signOut } = useAuth();
+  const { isAuthenticated, profile: authProfile, signOut } = useAuth();
+  const isStaff = authProfile && ['staff', 'admin'].includes(authProfile.role);
   const {
     selectedCampus,
     setSelectedCampus,
@@ -295,6 +296,20 @@ export default function MainLayout({ children }) {
                   )}
                 </NavLink>
               ))}
+              {isStaff && (
+                <NavLink
+                  to="/app/staff/pickup"
+                  className={({ isActive }) =>
+                    `flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-sm font-bold transition ${
+                      isActive
+                        ? 'bg-[#1E1B18] text-white'
+                        : 'text-stone-700 hover:bg-orange-50 hover:text-[#E85517]'
+                    }`
+                  }
+                >
+                  <span>Staff Pickup Counter</span>
+                </NavLink>
+              )}
             </nav>
 
             <div className="rounded-3xl border border-orange-100 bg-gradient-to-br from-[#FF6B2B] to-[#FF5A5F] p-4 text-white shadow-md">

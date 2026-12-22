@@ -269,7 +269,7 @@ export default function ProfilePage() {
               <Receipt className="h-4 w-4 text-[#FF6B2B]" /> Order Summaries ({orders.length})
             </h3>
             {orders.map((o) => (
-              <div key={o.id} className="rounded-2xl bg-[#FFF8F0] p-3 text-xs">
+              <div key={o.id} className="rounded-2xl bg-[#FFF8F0] p-3 text-xs space-y-2">
                 <div className="flex justify-between font-bold">
                   <span>{o.id}</span>
                   <span className="text-[#E85517]">₹{o.total}</span>
@@ -277,6 +277,20 @@ export default function ProfilePage() {
                 <p className="text-stone-500">
                   {o.type} · {o.date}
                 </p>
+                <div className="flex gap-2">
+                  <Link
+                    to={`/app/orders/${o.id}/pay`}
+                    className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#E85517] ring-1 ring-orange-200 hover:bg-orange-50"
+                  >
+                    Payment
+                  </Link>
+                  <Link
+                    to={`/app/orders/${o.id}/pickup`}
+                    className="rounded-lg bg-[#1E1B18] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#FF6B2B]"
+                  >
+                    Pickup OTP
+                  </Link>
+                </div>
               </div>
             ))}
           </div>
