@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Loader2, RefreshCw } from 'lucide-react';
 import { pickupService } from '../../services/pickupService';
+import { demoOrderWorkflow } from '../../services/demoOrderWorkflow';
 import { useApp } from '../../context/AppContext';
 import StudentPickupOTP from './StudentPickupOTP';
 
@@ -23,7 +24,12 @@ export default function PickupStatusPage() {
       const res = await pickupService.getStudentPickupStatus(orderRef);
       setData(res);
     } catch (err) {
-      setError(err.message);
+      const simView = demoOrderWorkflow.getPickupView(orderRef);
+      if (simView) {
+        setData(simView);
+      } else {
+        setError(err.message);
+      }
     } finally {
       setLoading(false);
     }
@@ -36,13 +42,27 @@ export default function PickupStatusPage() {
   const handleRegenerate = async () => {
     setRegenerating(true);
     try {
-      await pickupService.regenerateOtp(orderRef);
+      if (data?.order?.simulated) {
+        demoOrderWorkflow.regenerateOtp(orderRef);
+      } else {
+        await pickupService.regenerateOtp(orderRef);
+      }
       showToast('New 6-digit Pickup OTP generated!');
       await loadStatus();
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
       setRegenerating(false);
+    }
+  };
+
+  const handleDemoTransition = async (nextStatus) => {
+    try {
+      demoOrderWorkflow.transitionStatus(orderRef, nextStatus);
+      showToast(`Simulated Kitchen: ${orderRef} -> ${nextStatus.replace(/_/g, ' ')}`);
+      await loadStatus();
+    } catch (err) {
+      showToast(err.message, 'error');
     }
   };
 
@@ -122,6 +142,42 @@ export default function PickupStatusPage() {
         onRegenerate={handleRegenerate}
         regenerating={regenerating}
       />
+
+      {data.order.simulated && (
+        <div className="rounded-3xl border border-amber-200 bg-amber-50/80 p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-amber-900">
+              Demo Kitchen &amp; Staff Simulator
+            </p>
+            <Link
+              to="/app/staff/pickup"
+              className="text-xs font-bold text-[#E85517] underline"
+            >
+              Open Staff Verification Counter →
+            </Link>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {data.order.status === 'PAID' && (
+              <button
+                type="button"
+                onClick={() => handleDemoTransition('PREPARING')}
+                className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-white cursor-pointer"
+              >
+                Simulate: Start Preparing
+              </button>
+            )}
+            {data.order.status === 'PREPARING' && (
+              <button
+                type="button"
+                onClick={() => handleDemoTransition('READY_FOR_PICKUP')}
+                className="rounded-xl bg-[#FF6B2B] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+              >
+                Simulate: Mark Ready + Generate 6-Digit OTP
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

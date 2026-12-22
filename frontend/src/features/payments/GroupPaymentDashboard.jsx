@@ -5,6 +5,7 @@ export default function GroupPaymentDashboard({
   contributions = [],
   currentUserId,
   onPayContribution,
+  onSimulatePeerPay,
   paying,
 }) {
   if (order.payment_mode !== 'split') return null;
@@ -69,6 +70,14 @@ export default function GroupPaymentDashboard({
                   className="rounded-xl bg-[#FF6B2B] px-3.5 py-1.5 font-bold text-white hover:bg-[#E85517] disabled:opacity-50 cursor-pointer"
                 >
                   Pay Share ₹{c.amount}
+                </button>
+              ) : order.simulated && onSimulatePeerPay ? (
+                <button
+                  type="button"
+                  onClick={() => onSimulatePeerPay(c.id)}
+                  className="rounded-xl bg-amber-100 px-3 py-1.5 font-bold text-amber-900 hover:bg-amber-200 cursor-pointer"
+                >
+                  Simulate Peer Pay ₹{c.amount}
                 </button>
               ) : (
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 font-bold text-amber-700">

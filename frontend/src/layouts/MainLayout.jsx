@@ -48,7 +48,7 @@ const MOBILE_NAV = [
 export default function MainLayout({ children }) {
   const navigate = useNavigate();
   const { isAuthenticated, profile: authProfile, signOut } = useAuth();
-  const isStaff = authProfile && ['staff', 'admin'].includes(authProfile.role);
+  const isStaff = !import.meta.env.VITE_API_URL || (authProfile && ['staff', 'admin'].includes(authProfile.role));
   const {
     selectedCampus,
     setSelectedCampus,

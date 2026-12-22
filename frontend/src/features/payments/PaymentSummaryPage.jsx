@@ -5,6 +5,8 @@ import CravelyLogo from '../../components/branding/CravelyLogo';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { paymentService } from '../../services/paymentService';
+import { demoOrderWorkflow } from '../../services/demoOrderWorkflow';
+import DemoRazorpayModal from './DemoRazorpayModal';
 import GroupPaymentDashboard from './GroupPaymentDashboard';
 import {
   OrderPaymentStatus,
@@ -25,6 +27,7 @@ export default function PaymentSummaryPage() {
   const [uiState, setUiState] = useState('summary'); // 'summary' | 'success' | 'failure' | 'pending'
   const [statusMessage, setStatusMessage] = useState('');
   const [verifiedPaymentId, setVerifiedPaymentId] = useState(null);
+  const [demoModal, setDemoModal] = useState({ open: false, amount: 0, contributionId: null });
 
   const loadOrder = useCallback(async () => {
     setLoading(true);
@@ -45,33 +48,25 @@ export default function PaymentSummaryPage() {
         setUiState('summary');
       }
     } catch (err) {
-      // Fallback preview if order was created locally without backend URL configured
+      // Fallback to interactive simulated workflow when backend API is not configured
       const localMatch = orders.find((o) => o.id === orderRef);
-      if (localMatch) {
-        setOrderData({
-          order: {
-            order_reference: localMatch.id,
-            order_type: localMatch.type?.toLowerCase().includes('group') ? 'group' : 'solo',
-            payment_mode: 'individual',
-            event_name: localMatch.eventName || null,
-            participant_count: localMatch.participantCount || 1,
-            subtotal: localMatch.subtotal || localMatch.total,
-            discount: localMatch.discount || 0,
-            delivery_fee: 0,
-            total: localMatch.total,
-            status: 'PENDING_PAYMENT',
-            localOnly: true,
-          },
-          items: (localMatch.items || []).map((i, idx) => ({
-            id: `li-${idx}`,
-            food_name: i.name,
-            quantity: i.qty,
-            unit_price: i.unitPrice,
-            selected_options: { summary: i.summary || 'Standard' },
-          })),
-          payments: [],
-          contributions: [],
-        });
+      const existingSim = demoOrderWorkflow.getOrder(orderRef);
+      const simRecord = existingSim || (localMatch ? demoOrderWorkflow.ensureFromLocalOrder(localMatch) : null);
+
+      if (simRecord) {
+        setOrderData(simRecord);
+        const latestPay = simRecord.payments?.[0];
+        if (simRecord.order.status === 'PAID' || latestPay?.status === 'CAPTURED') {
+          setUiState('success');
+          setVerifiedPaymentId(latestPay?.razorpay_payment_id || null);
+        } else if (latestPay?.status === 'PENDING') {
+          setUiState('pending');
+        } else if (latestPay?.status === 'FAILED') {
+          setUiState('failure');
+          setStatusMessage(latestPay?.failure_reason || '');
+        } else {
+          setUiState('summary');
+        }
       } else {
         setError(err.message);
       }
@@ -85,6 +80,18 @@ export default function PaymentSummaryPage() {
   }, [loadOrder]);
 
   const startRazorpayCheckout = async (contributionId = null) => {
+    if (orderData?.order?.simulated) {
+      const targetContrib = contributionId
+        ? orderData.contributions.find((c) => c.id === contributionId)
+        : null;
+      setDemoModal({
+        open: true,
+        amount: targetContrib ? targetContrib.amount : orderData.order.total,
+        contributionId,
+      });
+      return;
+    }
+
     setPaying(true);
     setError('');
     try {
@@ -292,17 +299,37 @@ export default function PaymentSummaryPage() {
           </p>
         )}
 
-        {order.localOnly && (
-          <p className="rounded-2xl bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-800">
-            Backend API (`VITE_API_URL`) is not connected yet. Connect your Render backend &amp;
-            Razorpay TEST keys to complete online checkout.
-          </p>
+        {order.simulated && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-900">
+            <span>Simulated Razorpay Test Mode active (no real money charged).</span>
+            {order.status === 'PENDING_PAYMENT' && (
+              <div className="flex gap-1.5">
+                {['individual', 'organizer', 'split'].map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => {
+                      const updated = demoOrderWorkflow.setPaymentMode(order.order_reference, m);
+                      if (updated) setOrderData({ ...updated });
+                    }}
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize cursor-pointer ${
+                      order.payment_mode === m
+                        ? 'bg-[#FF6B2B] text-white'
+                        : 'bg-white text-stone-700'
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
         {order.status === 'PENDING_PAYMENT' && order.payment_mode !== 'split' && (
           <button
             type="button"
-            disabled={paying || order.localOnly}
+            disabled={paying}
             onClick={() => startRazorpayCheckout()}
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#FF6B2B] to-[#FF5A5F] py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/25 hover:brightness-105 disabled:opacity-50 cursor-pointer"
           >
@@ -325,9 +352,62 @@ export default function PaymentSummaryPage() {
       <GroupPaymentDashboard
         order={order}
         contributions={contributions}
-        currentUserId={user?.id}
+        currentUserId={order.simulated ? 'local-me' : user?.id}
         onPayContribution={(cid) => startRazorpayCheckout(cid)}
+        onSimulatePeerPay={(cid) => {
+          const res = demoOrderWorkflow.completePayment(order.order_reference, {
+            outcome: 'success',
+            contributionId: cid,
+            method: 'upi',
+          });
+          if (res?.record) setOrderData({ ...res.record });
+          if (res?.record?.order?.status === 'PAID') {
+            setVerifiedPaymentId(res.paymentId);
+            setUiState('success');
+            showToast('All group shares collected! Order is now PAID.');
+          }
+        }}
         paying={paying}
+      />
+
+      <DemoRazorpayModal
+        open={demoModal.open}
+        orderReference={order.order_reference}
+        amount={demoModal.amount}
+        description={order.event_name || `Cravely Order ${order.order_reference}`}
+        onSuccess={(method) => {
+          const res = demoOrderWorkflow.completePayment(order.order_reference, {
+            outcome: 'success',
+            contributionId: demoModal.contributionId,
+            method,
+          });
+          setDemoModal({ open: false, amount: 0, contributionId: null });
+          if (res?.record) setOrderData({ ...res.record });
+          if (res?.record?.order?.status === 'PAID') {
+            setVerifiedPaymentId(res.paymentId);
+            setUiState('success');
+          }
+          showToast('Your payment has been verified successfully.');
+        }}
+        onFailure={() => {
+          const res = demoOrderWorkflow.completePayment(order.order_reference, {
+            outcome: 'failed',
+            contributionId: demoModal.contributionId,
+          });
+          setDemoModal({ open: false, amount: 0, contributionId: null });
+          if (res?.record) setOrderData({ ...res.record });
+          setStatusMessage('Simulated payment failure.');
+          setUiState('failure');
+        }}
+        onDismiss={() => {
+          const res = demoOrderWorkflow.completePayment(order.order_reference, {
+            outcome: 'pending',
+            contributionId: demoModal.contributionId,
+          });
+          setDemoModal({ open: false, amount: 0, contributionId: null });
+          if (res?.record) setOrderData({ ...res.record });
+          setUiState('pending');
+        }}
       />
     </div>
   );

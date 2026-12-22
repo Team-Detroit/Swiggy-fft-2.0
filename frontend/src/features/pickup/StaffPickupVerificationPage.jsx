@@ -3,6 +3,7 @@ import { CheckCircle2, ChefHat, KeyRound, Loader2, ShieldAlert, Sparkles } from 
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { pickupService } from '../../services/pickupService';
+import { demoOrderWorkflow } from '../../services/demoOrderWorkflow';
 
 export default function StaffPickupVerificationPage() {
   const { profile } = useAuth();
@@ -16,7 +17,8 @@ export default function StaffPickupVerificationPage() {
   const [orders, setOrders] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
 
-  const isStaff = profile && ['staff', 'admin'].includes(profile.role);
+  const isBackendConfigured = Boolean(import.meta.env.VITE_API_URL);
+  const isStaff = !isBackendConfigured || (profile && ['staff', 'admin'].includes(profile.role));
 
   const loadOrders = useCallback(async () => {
     if (!isStaff) {
@@ -25,14 +27,19 @@ export default function StaffPickupVerificationPage() {
     }
     setLoadingOrders(true);
     try {
-      const res = await pickupService.listStaffOrders();
-      setOrders(res.orders || []);
+      if (!isBackendConfigured) {
+        setOrders(demoOrderWorkflow.listKitchenOrders());
+      } else {
+        const res = await pickupService.listStaffOrders();
+        setOrders(res.orders || []);
+      }
     } catch (err) {
+      setOrders(demoOrderWorkflow.listKitchenOrders());
       showToast(err.message, 'error');
     } finally {
       setLoadingOrders(false);
     }
-  }, [isStaff, showToast]);
+  }, [isStaff, isBackendConfigured, showToast]);
 
   useEffect(() => {
     loadOrders();
@@ -40,7 +47,11 @@ export default function StaffPickupVerificationPage() {
 
   const handleTransition = async (ref, nextStatus) => {
     try {
-      await pickupService.transitionOrderStatus(ref, nextStatus);
+      if (!isBackendConfigured) {
+        demoOrderWorkflow.transitionStatus(ref, nextStatus);
+      } else {
+        await pickupService.transitionOrderStatus(ref, nextStatus);
+      }
       showToast(`${ref} updated to ${nextStatus.replace(/_/g, ' ')}`);
       await loadOrders();
     } catch (err) {
@@ -60,7 +71,9 @@ export default function StaffPickupVerificationPage() {
 
     setVerifying(true);
     try {
-      const res = await pickupService.verifyPickupOtp(orderReference.trim().toUpperCase(), otp.trim());
+      const res = !isBackendConfigured
+        ? demoOrderWorkflow.verifyPickupOtp(orderReference.trim().toUpperCase(), otp.trim())
+        : await pickupService.verifyPickupOtp(orderReference.trim().toUpperCase(), otp.trim());
       setVerifyMessage(res.message);
       setOtp('');
       showToast('Pickup verified!');
