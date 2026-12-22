@@ -108,72 +108,37 @@ router.post('/qr-confirm', async (req, res) => {
     }
 
     const existing = qrSessions.get(ref);
-    if (existing?.status === 'READY_FOR_PICKUP' || existing?.status === 'PICKED_UP') {
+    if (existing?.status === 'PAID' || existing?.status === 'READY_FOR_PICKUP' || existing?.status === 'PICKED_UP') {
       return res.json({
         confirmed: true,
         status: existing.status,
-        emailSent: existing.emailSent,
-        email: existing.email,
+        confirmedAt: existing.confirmedAt,
+        estimatedArrivalMinutes: existing.estimatedArrivalMinutes || 20,
       });
     }
 
-    const otp = generateSecureOtp();
-    const secret = config.otpHmacSecret || 'cravely-qr-otp-secret';
-    const otpHash = hashOtp(ref, otp, secret);
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+    const confirmedAt = new Date().toISOString();
 
-    // Also update Supabase order/pickup_verifications if order exists in DB
     if (isSupabaseReady()) {
-      const { data: dbOrder } = await supabase
+      await supabase
         .from('orders')
-        .select('id, status')
-        .eq('order_reference', ref)
-        .maybeSingle();
-
-      if (dbOrder) {
-        await supabase
-          .from('orders')
-          .update({ status: 'READY_FOR_PICKUP', pickup_status: 'PENDING' })
-          .eq('id', dbOrder.id);
-
-        await supabase.from('pickup_verifications').insert({
-          order_id: dbOrder.id,
-          otp_hash: hashOtp(dbOrder.id, otp, secret),
-          expires_at: expiresAt,
-          attempts: 0,
-          max_attempts: 5,
-          is_active: true,
-        });
-      }
+        .update({ status: 'PAID', paid_at: confirmedAt })
+        .eq('order_reference', ref);
     }
-
-    const emailResult = await sendPickupOtpEmail({
-      toEmail: email,
-      studentName,
-      orderReference: ref,
-      otp,
-      amount: Number(amount) || 0,
-    });
 
     qrSessions.set(ref, {
       orderReference: ref,
-      status: 'READY_FOR_PICKUP',
-      otpHash,
-      expiresAt,
-      attempts: 0,
-      maxAttempts: 5,
-      email: email || '',
-      emailSent: emailResult.sent,
-      emailReason: emailResult.reason || null,
-      updatedAt: new Date().toISOString(),
+      status: 'PAID',
+      confirmedAt,
+      estimatedArrivalMinutes: 20,
+      updatedAt: confirmedAt,
     });
 
     return res.json({
       confirmed: true,
-      status: 'READY_FOR_PICKUP',
-      emailSent: emailResult.sent,
-      emailReason: emailResult.reason || null,
-      email: email || '',
+      status: 'PAID',
+      confirmedAt,
+      estimatedArrivalMinutes: 20,
     });
   } catch (err) {
     return res.status(500).json({ error: err.message });
@@ -184,14 +149,13 @@ router.get('/qr-status/:orderRef', (req, res) => {
   const ref = String(req.params.orderRef || '').trim().toUpperCase();
   const session = qrSessions.get(ref);
   if (!session) {
-    return res.json({ orderReference: ref, status: 'PENDING_PAYMENT', emailSent: false });
+    return res.json({ orderReference: ref, status: 'PENDING_PAYMENT' });
   }
   return res.json({
     orderReference: ref,
     status: session.status,
-    emailSent: session.emailSent,
-    emailReason: session.emailReason,
-    email: session.email,
+    confirmedAt: session.confirmedAt || null,
+    estimatedArrivalMinutes: session.estimatedArrivalMinutes || 20,
   });
 });
 

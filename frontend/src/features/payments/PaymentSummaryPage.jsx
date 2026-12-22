@@ -7,9 +7,8 @@ import { useApp } from '../../context/AppContext';
 import { paymentService } from '../../services/paymentService';
 import { demoOrderWorkflow } from '../../services/demoOrderWorkflow';
 import DemoRazorpayModal from './DemoRazorpayModal';
-import { MailCheck } from 'lucide-react';
+import OrderArrivalTimeline from './OrderArrivalTimeline';
 import GroupPaymentDashboard from './GroupPaymentDashboard';
-import StudentPickupOTP from '../pickup/StudentPickupOTP';
 import {
   OrderPaymentStatus,
   PaymentFailure,
@@ -32,9 +31,7 @@ export default function PaymentSummaryPage() {
   const [statusMessage, setStatusMessage] = useState('');
   const [verifiedPaymentId, setVerifiedPaymentId] = useState(null);
   const [demoModal, setDemoModal] = useState({ open: false, amount: 0, contributionId: null });
-  const [otpInput, setOtpInput] = useState('');
-  const [otpError, setOtpError] = useState('');
-  const [emailNotice, setEmailNotice] = useState({ sent: true, reason: '' });
+  const [confirmedAt, setConfirmedAt] = useState(null);
 
   const loadOrder = useCallback(async () => {
     setLoading(true);
@@ -214,83 +211,10 @@ export default function PaymentSummaryPage() {
       {uiState === 'success' && (
         <div className="space-y-4">
           <PaymentSuccess orderReference={order.order_reference} paymentId={verifiedPaymentId} />
-          {order.status !== 'PICKED_UP' && (
-            <div className="space-y-4">
-              <div className="rounded-3xl border border-orange-200 bg-gradient-to-br from-[#FFF1E0] to-white p-5 space-y-2">
-                <div className="flex items-center gap-2 text-sm font-bold text-[#E85517]">
-                  <MailCheck className="h-5 w-5" />
-                  <span>6-Digit Pickup OTP Sent to Your Email</span>
-                </div>
-                <p className="text-xs text-stone-700 leading-relaxed">
-                  For your security, the Pickup OTP is not shown on the website. Check{' '}
-                  <strong>{user?.email || 'your registered email'}</strong> and enter the 6-digit
-                  code below to confirm your pickup.
-                </p>
-                {!emailNotice.sent && emailNotice.reason && (
-                  <p className="rounded-xl bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-800">
-                    Email notice: {emailNotice.reason}
-                  </p>
-                )}
-              </div>
-
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  setOtpError('');
-                  try {
-                    if (API_BASE) {
-                      const res = await fetch(`${API_BASE}/api/payments/qr-verify-otp`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                          orderReference: order.order_reference,
-                          otp: otpInput,
-                        }),
-                      });
-                      const data = await res.json();
-                      if (!res.ok) throw new Error(data.error || 'Invalid OTP.');
-                    } else {
-                      demoOrderWorkflow.verifyPickupOtp(order.order_reference, otpInput);
-                    }
-                    setOrderData((prev) => ({
-                      ...prev,
-                      order: { ...prev.order, status: 'PICKED_UP', pickup_status: 'VERIFIED' },
-                    }));
-                    setOtpInput('');
-                    showToast(`Order ${order.order_reference} Pickup Confirmed!`);
-                  } catch (err) {
-                    setOtpError(err.message);
-                  }
-                }}
-                className="rounded-3xl border border-orange-200 bg-white p-5 shadow-xs space-y-3"
-              >
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[#E85517]">
-                  Enter Pickup OTP from Email to Confirm Collection
-                </p>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    value={otpInput}
-                    onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    placeholder="Enter 6-digit OTP"
-                    className="flex-1 rounded-2xl border border-stone-200 bg-[#FFF8F0] px-4 py-2.5 text-center text-base font-extrabold tracking-[0.3em] outline-none focus:border-[#FF6B2B] focus:bg-white"
-                  />
-                  <button
-                    type="submit"
-                    className="rounded-2xl bg-[#FF6B2B] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#E85517] cursor-pointer"
-                  >
-                    Confirm Pickup
-                  </button>
-                </div>
-                {otpError && <p className="text-xs font-semibold text-rose-600">{otpError}</p>}
-              </form>
-            </div>
-          )}
-          {order.status === 'PICKED_UP' && (
-            <StudentPickupOTP order={order} otp={null} otpState="VERIFIED" />
-          )}
+          <OrderArrivalTimeline
+            orderReference={order.order_reference}
+            confirmedAt={confirmedAt || order.paid_at || order.updated_at}
+          />
         </div>
       )}
       {uiState === 'failure' && (
@@ -472,10 +396,7 @@ export default function PaymentSummaryPage() {
             method,
           });
           setDemoModal({ open: false, amount: 0, contributionId: null });
-          setEmailNotice({
-            sent: meta.emailSent !== false,
-            reason: meta.emailReason || '',
-          });
+          setConfirmedAt(meta.confirmedAt || new Date().toISOString());
           if (res?.record) setOrderData({ ...res.record });
           if (
             ['PAID', 'READY_FOR_PICKUP'].includes(res?.record?.order?.status)
@@ -483,7 +404,7 @@ export default function PaymentSummaryPage() {
             setVerifiedPaymentId(res.paymentId);
             setUiState('success');
           }
-          showToast('Payment confirmed! Check your email for the 6-digit Pickup OTP.');
+          showToast('Order confirmed! Your arrival timeline is ready.');
         }}
         onFailure={() => {
           const res = demoOrderWorkflow.completePayment(order.order_reference, {

@@ -47,12 +47,9 @@ export default function DemoRazorpayModal({
             `${API_BASE}/api/payments/qr-status/${encodeURIComponent(orderReference)}`
           );
           const data = await res.json();
-          if (data.status === 'READY_FOR_PICKUP' || data.status === 'PICKED_UP') {
+          if (data.status === 'PAID' || data.status === 'READY_FOR_PICKUP' || data.status === 'PICKED_UP') {
             clearInterval(timer);
-            onSuccess('upi', {
-              emailSent: data.emailSent,
-              emailReason: data.emailReason,
-            });
+            onSuccess('upi', { confirmedAt: data.confirmedAt });
           } else if (data.status === 'CANCELLED') {
             clearInterval(timer);
             onDismiss();
@@ -117,8 +114,8 @@ export default function DemoRazorpayModal({
             </div>
 
             <p className="text-xs text-stone-600 leading-relaxed max-w-xs">
-              Tap <strong>Yes</strong> on your mobile screen to confirm payment. Your 6-digit Pickup
-              OTP will be sent directly to <strong>{userEmail || 'your email'}</strong>.
+              Tap <strong>Yes</strong> on your mobile screen to confirm payment and view your live
+              order arrival timeline.
             </p>
           </div>
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, Loader2, MailCheck, ShieldCheck, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Loader2, ShieldCheck, XCircle } from 'lucide-react';
 import CravelyLogo from '../../components/branding/CravelyLogo';
 import { demoOrderWorkflow } from '../../services/demoOrderWorkflow';
 
@@ -15,7 +15,7 @@ export default function MobilePayConfirmPage() {
   const name = searchParams.get('name') || '';
 
   const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState(null); // { status: 'confirmed' | 'cancelled', emailSent, emailReason }
+  const [result, setResult] = useState(null); // { status: 'confirmed' | 'cancelled' }
   const [error, setError] = useState('');
 
   const handleDecision = async (decision) => {
@@ -39,17 +39,11 @@ export default function MobilePayConfirmPage() {
 
         setResult({
           status: decision === 'yes' ? 'confirmed' : 'cancelled',
-          emailSent: data.emailSent,
-          emailReason: data.emailReason,
         });
       } else {
         if (decision === 'yes') {
           demoOrderWorkflow.completePayment(orderRef, { outcome: 'success', method: 'upi' });
-          setResult({
-            status: 'confirmed',
-            emailSent: false,
-            emailReason: 'Backend email service (VITE_API_URL) is not configured.',
-          });
+          setResult({ status: 'confirmed' });
         } else {
           demoOrderWorkflow.completePayment(orderRef, { outcome: 'failed' });
           setResult({ status: 'cancelled' });
@@ -81,7 +75,6 @@ export default function MobilePayConfirmPage() {
           </p>
           <p className="text-lg font-extrabold text-stone-900">{orderRef}</p>
           <p className="text-2xl font-extrabold text-[#E85517]">₹{amount}</p>
-          {email && <p className="text-[11px] text-stone-500 pt-1">OTP Email: {email}</p>}
         </div>
 
         {!result ? (
@@ -90,8 +83,7 @@ export default function MobilePayConfirmPage() {
               Confirm Cravely Payment?
             </h1>
             <p className="text-xs text-stone-600">
-              Tap <strong>Yes</strong> to confirm your ₹{amount} payment and receive your 6-digit
-              Pickup OTP via email.
+              Tap <strong>Yes</strong> to confirm your ₹{amount} payment and place your order.
             </p>
 
             {error && (
@@ -122,21 +114,17 @@ export default function MobilePayConfirmPage() {
           </div>
         ) : result.status === 'confirmed' ? (
           <div className="space-y-3 py-2">
-            <MailCheck className="mx-auto h-12 w-12 text-emerald-600" />
+            <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
             <h2 className="font-['Fraunces'] text-xl font-bold text-stone-900">
-              Payment Confirmed!
+              Order Confirmed!
             </h2>
-            {result.emailSent ? (
-              <p className="text-xs text-stone-600 leading-relaxed">
-                Your 6-digit Pickup OTP has been sent to <strong>{email}</strong>. Return to the
-                Cravely website and enter the OTP from your email to confirm pickup.
-              </p>
-            ) : (
-              <p className="text-xs text-amber-800 bg-amber-50 rounded-xl p-3 font-semibold">
-                Payment confirmed! Email delivery requires{' '}
-                <code>RESEND_API_KEY</code> on the backend ({result.emailReason}).
-              </p>
-            )}
+            <p className="text-xs text-stone-600 leading-relaxed">
+              Your ₹{amount} payment is confirmed and your order is now being prepared.
+            </p>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1.5 text-xs font-bold text-[#E85517]">
+              <Clock className="h-3.5 w-3.5" />
+              Estimated Arrival: 18–25 mins
+            </div>
           </div>
         ) : (
           <div className="space-y-2 py-2">
