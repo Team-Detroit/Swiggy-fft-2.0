@@ -14,7 +14,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [institution, setInstitution] = useState('Sri Eshwar College of Engineering, Coimbatore');
-  const [hostelRoom, setHostelRoom] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -42,7 +41,7 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
-      const data = await signIn({ email, password, institution, hostelRoom });
+      const data = await signIn({ email, password, institution });
       if (data?.user && !data.user.email_confirmed_at) {
         setNeedsVerification(true);
         setError('Please verify your email address before signing in.');
@@ -113,29 +112,15 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label className="text-xs font-bold text-stone-700">Institution</label>
-            <input
-              type="text"
-              value={institution}
-              onChange={(e) => setInstitution(e.target.value)}
-              placeholder="Sri Eshwar College of Engineering"
-              className="mt-1.5 w-full rounded-2xl border border-stone-200 bg-[#FFF8F0] px-3.5 py-2.5 text-sm outline-none transition focus:border-[#FF6B2B] focus:bg-white"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-bold text-stone-700">
-              Hostel &amp; Room No. <span className="font-normal text-stone-400">(Optional)</span>
-            </label>
-            <input
-              type="text"
-              value={hostelRoom}
-              onChange={(e) => setHostelRoom(e.target.value)}
-              placeholder="e.g. H3 · Room 204"
-              className="mt-1.5 w-full rounded-2xl border border-stone-200 bg-[#FFF8F0] px-3.5 py-2.5 text-sm outline-none transition focus:border-[#FF6B2B] focus:bg-white"
-            />
-          </div>
+        <div>
+          <label className="text-xs font-bold text-stone-700">Institution</label>
+          <input
+            type="text"
+            value={institution}
+            onChange={(e) => setInstitution(e.target.value)}
+            placeholder="Sri Eshwar College of Engineering"
+            className="mt-1.5 w-full rounded-2xl border border-stone-200 bg-[#FFF8F0] px-3.5 py-2.5 text-sm outline-none transition focus:border-[#FF6B2B] focus:bg-white"
+          />
         </div>
 
         {error && (
