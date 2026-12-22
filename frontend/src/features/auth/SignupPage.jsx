@@ -13,6 +13,8 @@ export default function SignupPage() {
   const [form, setForm] = useState({
     fullName: '',
     username: '',
+    institution: 'Sri Eshwar College of Engineering, Coimbatore',
+    hostelRoom: '',
     email: '',
     password: '',
     confirmPassword: '',
@@ -33,6 +35,14 @@ export default function SignupPage() {
       setError('Username must be 3–24 characters using letters, numbers, or underscores.');
       return;
     }
+    if (form.institution.trim().length < 3) {
+      setError('Please enter your institution name.');
+      return;
+    }
+    if (!form.hostelRoom.trim()) {
+      setError('Please enter your hostel & room number (or Day Scholar).');
+      return;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       setError('Please enter a valid email address.');
       return;
@@ -51,6 +61,8 @@ export default function SignupPage() {
       await signUp({
         fullName: form.fullName,
         username: form.username,
+        institution: form.institution,
+        hostelRoom: form.hostelRoom,
         email: form.email,
         password: form.password,
       });
@@ -97,6 +109,29 @@ export default function SignupPage() {
               value={form.username}
               onChange={(e) => setForm({ ...form, username: e.target.value.toLowerCase() })}
               placeholder="aanya_craves"
+              className="mt-1 w-full rounded-2xl border border-stone-200 bg-[#FFF8F0] px-3.5 py-2.5 text-sm outline-none focus:border-[#FF6B2B] focus:bg-white"
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="text-xs font-bold text-stone-700">Institution</label>
+            <input
+              type="text"
+              value={form.institution}
+              onChange={(e) => setForm({ ...form, institution: e.target.value })}
+              placeholder="Sri Eshwar College of Engineering"
+              className="mt-1 w-full rounded-2xl border border-stone-200 bg-[#FFF8F0] px-3.5 py-2.5 text-sm outline-none focus:border-[#FF6B2B] focus:bg-white"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-bold text-stone-700">Hostel &amp; Room No.</label>
+            <input
+              type="text"
+              value={form.hostelRoom}
+              onChange={(e) => setForm({ ...form, hostelRoom: e.target.value })}
+              placeholder="e.g. Hostel H3 · Room 204"
               className="mt-1 w-full rounded-2xl border border-stone-200 bg-[#FFF8F0] px-3.5 py-2.5 text-sm outline-none focus:border-[#FF6B2B] focus:bg-white"
             />
           </div>

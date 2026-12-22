@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, Calendar, Edit3, Heart, Receipt, Save, ShoppingBag, Sparkles, X } from 'lucide-react';
+import { Bookmark, Building2, Calendar, DoorOpen, Edit3, Heart, Receipt, Save, ShoppingBag, Sparkles, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { FOOD_ITEMS } from '../../data/foodCatalogData';
 import AvatarDisplay from '../avatar/AvatarDisplay';
 import AvatarCustomizer from '../avatar/AvatarCustomizer';
 import { serializeAvatarConfig } from '../avatar/avatarConfig';
+import NearbyRestaurantsSection from '../food/NearbyRestaurantsSection';
 
 const PROFILE_TABS = ['Posts', 'Communities', 'Saved', 'Activity'];
 
@@ -29,6 +30,7 @@ export default function ProfilePage() {
   const [form, setForm] = useState({
     name: currentUser.name,
     college: currentUser.college,
+    hostel: currentUser.hostel,
     bio: currentUser.bio,
     interests: currentUser.interests.join(', '),
     favoriteCuisines: currentUser.favoriteCuisines.join(', '),
@@ -44,6 +46,7 @@ export default function ProfilePage() {
     updateUserProfile({
       name: form.name.trim() || currentUser.name,
       college: form.college.trim() || currentUser.college,
+      hostel: form.hostel.trim() || currentUser.hostel,
       bio: form.bio.trim(),
       interests: form.interests
         .split(',')
@@ -85,8 +88,18 @@ export default function ProfilePage() {
                 {currentUser.name}
               </h1>
               <p className="text-xs font-semibold text-stone-500">
-                {currentUser.handle} · {currentUser.college}
+                {currentUser.handle}
               </p>
+              <div className="mt-2 flex flex-wrap gap-2 text-xs font-semibold text-stone-700">
+                <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFF8F0] px-3 py-1.5 ring-1 ring-orange-100">
+                  <Building2 className="h-3.5 w-3.5 text-[#FF6B2B]" />
+                  {currentUser.college}
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFF8F0] px-3 py-1.5 ring-1 ring-orange-100">
+                  <DoorOpen className="h-3.5 w-3.5 text-[#FF6B2B]" />
+                  {currentUser.hostel}
+                </span>
+              </div>
               <p className="mt-2 max-w-xl text-sm text-stone-700">{currentUser.bio}</p>
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {currentUser.interests.map((tag) => (
@@ -297,6 +310,9 @@ export default function ProfilePage() {
         </div>
       )}
 
+      {/* Nearby Restaurants Around Institution */}
+      <NearbyRestaurantsSection limit={6} />
+
       {/* Avatar Customizer Modal */}
       {customizingAvatar && (
         <AvatarCustomizer
@@ -338,11 +354,20 @@ export default function ProfilePage() {
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-stone-700">College & Year</label>
+                <label className="text-xs font-bold text-stone-700">Institution</label>
                 <input
                   type="text"
                   value={form.college}
                   onChange={(e) => setForm({ ...form, college: e.target.value })}
+                  className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-sm outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-stone-700">Hostel &amp; Room Number</label>
+                <input
+                  type="text"
+                  value={form.hostel}
+                  onChange={(e) => setForm({ ...form, hostel: e.target.value })}
                   className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-sm outline-none"
                 />
               </div>

@@ -15,6 +15,7 @@ import { CAMPUS_LOCATIONS } from '../../data/campusMapData';
 import { STORIES } from '../../data/studentsData';
 import AvatarDisplay from '../avatar/AvatarDisplay';
 import HeroSection from '../home/HeroSection';
+import NearbyRestaurantsSection from '../food/NearbyRestaurantsSection';
 import FoodDiscoverySection from '../home/FoodDiscoverySection';
 import CampusSocialSection from '../home/CampusSocialSection';
 import CraveMapPreview from '../home/CraveMapPreview';
@@ -82,6 +83,9 @@ export default function HomeFeedPage() {
     <div className="space-y-12">
       {/* Immersive Hero */}
       <HeroSection />
+
+      {/* Nearby Restaurants Around Student's Institution */}
+      <NearbyRestaurantsSection limit={6} />
 
       {/* What's Cooking Around Campus? */}
       <FoodDiscoverySection />

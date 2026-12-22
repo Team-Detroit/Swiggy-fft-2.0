@@ -6,7 +6,7 @@ function getOrigin() {
 }
 
 export const authService = {
-  async signUp({ fullName, username, email, password }) {
+  async signUp({ fullName, username, email, password, institution, hostelRoom }) {
     const client = getSupabaseClient();
     const cleanEmail = email.trim().toLowerCase();
     const cleanUsername = username.trim().toLowerCase();
@@ -19,6 +19,8 @@ export const authService = {
         data: {
           full_name: fullName.trim(),
           username: cleanUsername,
+          campus: institution?.trim() || 'Sri Eshwar College of Engineering, Coimbatore',
+          hostel: hostelRoom?.trim() || 'Hostel Block · Room 101',
         },
       },
     });
@@ -118,7 +120,8 @@ export const authService = {
         full_name: fallbackName,
         username: rawUsername.toLowerCase(),
         avatar_url: serializeAvatarConfig(generateAvatarFromSeed(user.id)),
-        campus: 'Sri Eshwar College of Engineering, Coimbatore',
+        campus: meta.campus || 'Sri Eshwar College of Engineering, Coimbatore',
+        hostel: meta.hostel || 'Hostel Block · Room 101',
         bio: 'Campus foodie on Cravely.',
         is_demo: false,
       })
@@ -131,6 +134,24 @@ export const authService = {
     }
 
     return created;
+  },
+
+  async updateCampusDetails(userId, { campus, hostel }) {
+    if (!supabase || !userId) return null;
+    const updates = {};
+    if (campus?.trim()) updates.campus = campus.trim();
+    if (hostel?.trim()) updates.hostel = hostel.trim();
+    if (Object.keys(updates).length === 0) return null;
+
+    const { data, error } = await supabase
+      .from('profiles')
+      .update(updates)
+      .eq('auth_user_id', userId)
+      .select('*')
+      .maybeSingle();
+
+    if (error) return null;
+    return data;
   },
 
   async updateOwnProfile(userId, updates) {

@@ -76,7 +76,18 @@ export function AuthProvider({ children }) {
     isVerified,
     isAuthenticated,
     signUp: authService.signUp,
-    signIn: authService.signIn,
+    signIn: async ({ email, password, institution, hostelRoom }) => {
+      const data = await authService.signIn({ email, password });
+      if (data?.user?.id && (institution?.trim() || hostelRoom?.trim())) {
+        await authService.ensureProfile(data.user);
+        const updated = await authService.updateCampusDetails(data.user.id, {
+          campus: institution,
+          hostel: hostelRoom,
+        });
+        if (updated) setProfile(updated);
+      }
+      return data;
+    },
     signOut: async () => {
       await authService.signOut();
       setSession(null);
