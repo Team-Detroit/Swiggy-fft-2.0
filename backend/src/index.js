@@ -5,6 +5,8 @@ import { config } from './config/env.js';
 import healthRouter from './routes/health.js';
 import communitiesRouter from './routes/communities.js';
 import ordersRouter from './routes/orders.js';
+import paymentsRouter from './routes/payments.js';
+import pickupRouter from './routes/pickup.js';
 
 const app = express();
 
@@ -15,6 +17,9 @@ app.use(
     credentials: true,
   })
 );
+
+// Raw body MUST be preserved before express.json() for Razorpay webhook HMAC verification
+app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json());
 
 app.get('/', (_req, res) => {
@@ -24,6 +29,8 @@ app.get('/', (_req, res) => {
 app.use('/api/health', healthRouter);
 app.use('/api/communities', communitiesRouter);
 app.use('/api/orders', ordersRouter);
+app.use('/api/payments', paymentsRouter);
+app.use('/api/pickup', pickupRouter);
 
 app.listen(config.port, () => {
   console.log(`Cravely backend listening on port ${config.port}`);

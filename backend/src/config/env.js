@@ -8,4 +8,15 @@ export const config = {
   supabaseUrl: process.env.SUPABASE_URL?.trim() || '',
   supabaseAnonKey: process.env.SUPABASE_ANON_KEY?.trim() || '',
   supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || '',
+  razorpayKeyId: process.env.RAZORPAY_KEY_ID?.trim() || '',
+  razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET?.trim() || '',
+  razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET?.trim() || '',
+  otpHmacSecret:
+    process.env.OTP_HMAC_SECRET?.trim() ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    '',
 };
+
+export function isRazorpayConfigured() {
+  return Boolean(config.razorpayKeyId && config.razorpayKeySecret);
+}
